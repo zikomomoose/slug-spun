@@ -6,7 +6,51 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BadgeCheck, Check, Star, ArrowRight } from "lucide-react";
 
+type ComparisonRow = {
+  provider: string;
+  price?: string;
+  best_for?: string;
+  rating?: string;
+};
+
+async function fetchCampaign(slug: string) {
+  const { data, error } = await supabase
+    .from("campaigns")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export const Route = createFileRoute("/$slug")({
+  loader: async ({ params }) => {
+    const campaign = await fetchCampaign(params.slug);
+    if (!campaign) throw notFound();
+    return { campaign };
+  },
+  head: ({ loaderData }) => {
+    const c = loaderData?.campaign;
+    if (!c) return { meta: [] };
+    const title = c.meta_title || `${c.headline} — Moneyme.ink`;
+    const description = c.seo_description || c.subheadline || "";
+    const image = c.og_image_url || c.hero_image_url || undefined;
+    const meta: Array<Record<string, string>> = [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+    ];
+    if (image) {
+      meta.push({ property: "og:image", content: image });
+      meta.push({ name: "twitter:image", content: image });
+    }
+    return { meta };
+  },
   component: CampaignPage,
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center bg-background">
@@ -23,30 +67,21 @@ export const Route = createFileRoute("/$slug")({
 
 function CampaignPage() {
   const { slug } = Route.useParams();
-  const { data, isLoading, error } = useQuery({
+  const initial = Route.useLoaderData().campaign;
+  const { data } = useQuery({
     queryKey: ["campaign", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("campaigns")
-        .select("*")
-        .eq("slug", slug)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => fetchCampaign(slug),
+    initialData: initial,
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-      </div>
-    );
-  }
-  if (error) throw error;
-  if (!data) throw notFound();
+  if (!data) return null;
 
   const logos = Array.isArray(data.partner_logos) ? (data.partner_logos as string[]) : [];
+  const rows = Array.isArray(data.comparison_rows) ? (data.comparison_rows as unknown as ComparisonRow[]) : [];
+  const leadHeadline = data.lead_headline || "Get Exclusive Access to Verified Savings.";
+  const leadSub = data.lead_subheadline ||
+    `Join 250k+ readers receiving curated ${data.category_name.toLowerCase()} offers, expert reviews and limited-time discounts.`;
+  const leadCta = data.lead_cta_label || "Unlock Verified Savings";
 
   return (
     <div className="min-h-screen bg-background">
@@ -119,46 +154,48 @@ function CampaignPage() {
       )}
 
       {/* COMPARISON TABLE */}
-      <section className="container mx-auto px-4 py-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-medium uppercase tracking-widest text-cyan">Comparison</p>
-          <h2 className="mt-2 font-serif text-4xl font-bold md:text-5xl">Top picks, side by side.</h2>
-          <p className="mt-3 text-muted-foreground">
-            Our editors evaluated price, coverage, support and reputation.
-          </p>
-        </div>
-
-        <div className="mt-12 overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-elegant)]">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-secondary/60 text-xs uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-6 py-4">Provider</th>
-                  <th className="px-6 py-4">Starting Price</th>
-                  <th className="px-6 py-4">Best For</th>
-                  <th className="px-6 py-4">Verified</th>
-                  <th className="px-6 py-4 text-right">Rating</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {(logos.length ? logos : ["Provider A", "Provider B", "Provider C"]).slice(0, 4).map((l, i) => (
-                  <tr key={l} className="transition-colors hover:bg-secondary/40">
-                    <td className="px-6 py-5 font-serif text-lg font-semibold">{l}</td>
-                    <td className="px-6 py-5 text-foreground">${(29 + i * 12).toFixed(2)}/mo</td>
-                    <td className="px-6 py-5 text-muted-foreground">
-                      {["Overall value", "Coverage breadth", "Customer support", "Budget pick"][i]}
-                    </td>
-                    <td className="px-6 py-5">
-                      <Check className="h-5 w-5 text-cyan" />
-                    </td>
-                    <td className="px-6 py-5 text-right font-medium">{(4.9 - i * 0.1).toFixed(1)} ★</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {rows.length > 0 && (
+        <section className="container mx-auto px-4 py-20">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-medium uppercase tracking-widest text-cyan">Comparison</p>
+            <h2 className="mt-2 font-serif text-4xl font-bold md:text-5xl">Top picks, side by side.</h2>
+            <p className="mt-3 text-muted-foreground">
+              Our editors evaluated price, coverage, support and reputation.
+            </p>
           </div>
-        </div>
-      </section>
+
+          <div className="mt-12 overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-elegant)]">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-secondary/60 text-xs uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="px-6 py-4">Provider</th>
+                    <th className="px-6 py-4">Starting Price</th>
+                    <th className="px-6 py-4">Best For</th>
+                    <th className="px-6 py-4">Verified</th>
+                    <th className="px-6 py-4 text-right">Rating</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {rows.map((row, i) => (
+                    <tr key={`${row.provider}-${i}`} className="transition-colors hover:bg-secondary/40">
+                      <td className="px-6 py-5 font-serif text-lg font-semibold">{row.provider}</td>
+                      <td className="px-6 py-5 text-foreground">{row.price ?? "—"}</td>
+                      <td className="px-6 py-5 text-muted-foreground">{row.best_for ?? "—"}</td>
+                      <td className="px-6 py-5">
+                        <Check className="h-5 w-5 text-cyan" />
+                      </td>
+                      <td className="px-6 py-5 text-right font-medium">
+                        {row.rating ? `${row.rating} ★` : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* LEAD CAPTURE */}
       <section className="container mx-auto px-4 pb-24">
@@ -167,12 +204,9 @@ function CampaignPage() {
             <div>
               <p className="text-sm font-medium uppercase tracking-widest text-cyan">Exclusive</p>
               <h2 className="mt-3 font-serif text-3xl font-bold leading-tight md:text-4xl">
-                Get Exclusive Access to Verified Savings.
+                {leadHeadline}
               </h2>
-              <p className="mt-4 text-base text-white/70">
-                Join 250k+ readers receiving curated {data.category_name.toLowerCase()} offers,
-                expert reviews and limited-time discounts directly to their inbox.
-              </p>
+              <p className="mt-4 text-base text-white/70">{leadSub}</p>
               <ul className="mt-6 space-y-2 text-sm text-white/85">
                 {["Hand-picked offers", "Editor-vetted brands", "Unsubscribe anytime"].map((t) => (
                   <li key={t} className="flex items-center gap-2">
@@ -182,7 +216,7 @@ function CampaignPage() {
               </ul>
             </div>
             <div className="rounded-2xl bg-background p-6 text-foreground">
-              <LeadCaptureForm sourceSlug={slug} ctaLabel="Unlock Verified Savings" />
+              <LeadCaptureForm sourceSlug={slug} ctaLabel={leadCta} />
             </div>
           </div>
         </div>
