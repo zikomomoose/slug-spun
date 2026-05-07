@@ -57,12 +57,14 @@ function Index() {
     },
   });
 
-  const filtered = (campaigns ?? []).filter(
-    (c) =>
-      !query ||
-      c.headline.toLowerCase().includes(query.toLowerCase()) ||
-      c.category_name.toLowerCase().includes(query.toLowerCase()),
-  );
+  const filtered = (campaigns ?? [])
+    .filter(
+      (c) =>
+        !query ||
+        c.headline.toLowerCase().includes(query.toLowerCase()) ||
+        c.category_name.toLowerCase().includes(query.toLowerCase()),
+    )
+    .slice(0, 5);
 
   return (
     <div className="min-h-screen bg-background">

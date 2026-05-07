@@ -6,11 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
+import { CATEGORY_OPTIONS } from "@/lib/categories";
 import {
   adminLogin,
   adminListData,
   adminUpsertCampaign,
   adminDeleteCampaign,
+  adminGenerateCampaignContent,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
@@ -24,6 +26,7 @@ function AdminPage() {
   const [leads, setLeads] = useState<any[]>([]);
   const [editing, setEditing] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     const stored = typeof window !== "undefined" ? sessionStorage.getItem(STORAGE_KEY) : null;
@@ -179,9 +182,36 @@ function AdminPage() {
           <Card className="max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
             <h3 className="mb-4 font-serif text-2xl">Edit campaign</h3>
             <div className="grid gap-3">
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-muted-foreground">Slug / Category (URL: moneyme.ink/[slug])</span>
+                <select
+                  className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                  value={editing.slug ?? ""}
+                  onChange={(e) => setEditing({ ...editing, slug: e.target.value, category_name: "" })}
+                >
+                  <option value="">Select category…</option>
+                  {CATEGORY_OPTIONS.map((c) => (
+                    <option key={c.slug} value={c.slug}>/{c.slug} — {c.label}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-muted-foreground">Subcategory</span>
+                <select
+                  className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                  value={editing.category_name ?? ""}
+                  onChange={(e) => setEditing({ ...editing, category_name: e.target.value })}
+                  disabled={!editing.slug}
+                >
+                  <option value="">Select subcategory…</option>
+                  {(CATEGORY_OPTIONS.find((c) => c.slug === editing.slug)?.subcategories ?? []).map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+
               {[
-                ["slug", "Slug (URL)"],
-                ["category_name", "Category"],
                 ["headline", "Headline"],
                 ["subheadline", "Subheadline"],
                 ["hero_image_url", "Hero image URL"],
@@ -201,22 +231,61 @@ function AdminPage() {
                 <span className="text-muted-foreground">SEO description</span>
                 <Textarea value={editing.seo_description ?? ""} onChange={(e) => setEditing({ ...editing, seo_description: e.target.value })} />
               </label>
-              <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground">Partner logos (JSON array of URLs)</span>
-                <Textarea
-                  rows={3}
-                  value={typeof editing.partner_logos === "string" ? editing.partner_logos : JSON.stringify(editing.partner_logos ?? [], null, 2)}
-                  onChange={(e) => setEditing({ ...editing, partner_logos: e.target.value })}
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground">Comparison rows (JSON array)</span>
-                <Textarea
-                  rows={5}
-                  value={typeof editing.comparison_rows === "string" ? editing.comparison_rows : JSON.stringify(editing.comparison_rows ?? [], null, 2)}
-                  onChange={(e) => setEditing({ ...editing, comparison_rows: e.target.value })}
-                />
-              </label>
+
+              <div className="rounded-lg border border-dashed border-border p-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-sm font-medium">Partner logos & comparison table</span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={generating || !editing.slug || !editing.category_name || !editing.headline}
+                    onClick={async () => {
+                      setGenerating(true);
+                      try {
+                        const out = await adminGenerateCampaignContent({
+                          data: {
+                            password,
+                            slug: editing.slug,
+                            category_name: editing.category_name,
+                            headline: editing.headline,
+                          },
+                        });
+                        setEditing({
+                          ...editing,
+                          partner_logos: out.partner_logos,
+                          comparison_rows: out.comparison_rows,
+                        });
+                        toast.success("Generated with AI");
+                      } catch (e: any) {
+                        toast.error(e.message || "Generation failed");
+                      } finally {
+                        setGenerating(false);
+                      }
+                    }}
+                  >
+                    {generating ? "Generating…" : "✨ Generate with AI"}
+                  </Button>
+                </div>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Auto-fills 6 partner brands and 5 comparison rows based on your slug + headline.
+                </p>
+                <label className="mb-2 flex flex-col gap-1 text-xs">
+                  <span className="text-muted-foreground">Partner logos (JSON array)</span>
+                  <Textarea
+                    rows={2}
+                    value={typeof editing.partner_logos === "string" ? editing.partner_logos : JSON.stringify(editing.partner_logos ?? [], null, 2)}
+                    onChange={(e) => setEditing({ ...editing, partner_logos: e.target.value })}
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs">
+                  <span className="text-muted-foreground">Comparison rows (JSON array)</span>
+                  <Textarea
+                    rows={4}
+                    value={typeof editing.comparison_rows === "string" ? editing.comparison_rows : JSON.stringify(editing.comparison_rows ?? [], null, 2)}
+                    onChange={(e) => setEditing({ ...editing, comparison_rows: e.target.value })}
+                  />
+                </label>
+              </div>
             </div>
             <div className="mt-6 flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
