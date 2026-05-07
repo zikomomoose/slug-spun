@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const BRANDS = ["Amazon", "AIG", "Samsung", "Aetna", "Geico", "Cigna", "Allstate", "Progressive", "UnitedHealth", "Apple"];
+
 
 const VERTICAL_META: Record<string, { icon: any; image?: string; size: string; tag?: string }> = {
   health: {
@@ -51,7 +51,7 @@ function Index() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("campaigns")
-        .select("slug, category_name, headline, subheadline, hero_image_url");
+        .select("slug, category_name, headline, subheadline, hero_image_url, partner_logos");
       if (error) throw error;
       return data ?? [];
     },
@@ -174,21 +174,33 @@ function Index() {
         </div>
       </section>
 
-      {/* MARQUEE */}
-      <section className="border-y border-border bg-secondary/40 py-10">
-        <p className="mb-6 text-center text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Featuring offers from category leaders
-        </p>
-        <div className="relative overflow-hidden">
-          <div className="flex w-max animate-marquee gap-16 px-8 grayscale opacity-60">
-            {[...BRANDS, ...BRANDS].map((b, i) => (
-              <span key={i} className="font-serif text-2xl font-bold text-foreground">
-                {b}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* MARQUEE — pulled from campaigns.partner_logos */}
+      {(() => {
+        const allLogos = Array.from(
+          new Set(
+            (campaigns ?? []).flatMap((c) =>
+              Array.isArray(c.partner_logos) ? (c.partner_logos as string[]) : [],
+            ),
+          ),
+        );
+        if (allLogos.length === 0) return null;
+        return (
+          <section className="border-y border-border bg-secondary/40 py-10">
+            <p className="mb-6 text-center text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              Featuring offers from category leaders
+            </p>
+            <div className="relative overflow-hidden">
+              <div className="flex w-max animate-marquee gap-16 px-8 grayscale opacity-60">
+                {[...allLogos, ...allLogos].map((b, i) => (
+                  <span key={i} className="font-serif text-2xl font-bold text-foreground whitespace-nowrap">
+                    {b}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       <SiteFooter />
     </div>
