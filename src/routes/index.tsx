@@ -1,48 +1,196 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { Search, Heart, Home, Shield, ShoppingBag, BadgeCheck, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
+  head: () => ({
+    meta: [
+      { title: "Moneyme.ink — Precision Insights for Health & Wealth" },
+      { name: "description", content: "Verified savings, expert comparisons and exclusive offers across health, insurance, home services and shopping." },
+      { property: "og:title", content: "Moneyme.ink — Precision Insights for Health & Wealth" },
+      { property: "og:description", content: "Verified savings, expert comparisons and exclusive offers across health, insurance, home services and shopping." },
+    ],
+  }),
 });
 
+const BRANDS = ["Amazon", "AIG", "Samsung", "Aetna", "Geico", "Cigna", "Allstate", "Progressive", "UnitedHealth", "Apple"];
+
+const VERTICAL_META: Record<string, { icon: any; image?: string; size: string; tag?: string }> = {
+  health: {
+    icon: Heart,
+    image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=1400&q=80",
+    size: "md:col-span-2 md:row-span-2",
+    tag: "Wellness",
+  },
+  insurance: {
+    icon: Shield,
+    size: "md:col-span-2",
+    tag: "Verified",
+  },
+  home: {
+    icon: Home,
+    size: "md:col-span-2",
+    tag: "Verified",
+  },
+  shopping: {
+    icon: ShoppingBag,
+    size: "md:col-span-2",
+    tag: "Top Savings",
+  },
+};
+
 function Index() {
+  const [query, setQuery] = useState("");
   const { data: campaigns } = useQuery({
     queryKey: ["campaigns"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("campaigns")
-        .select("slug, category_name, headline");
+        .select("slug, category_name, headline, subheadline, hero_image_url");
       if (error) throw error;
       return data ?? [];
     },
   });
 
+  const filtered = (campaigns ?? []).filter(
+    (c) =>
+      !query ||
+      c.headline.toLowerCase().includes(query.toLowerCase()) ||
+      c.category_name.toLowerCase().includes(query.toLowerCase()),
+  );
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-16">
-        <h1 className="text-4xl font-bold">Moneyme.ink</h1>
-        <p className="mt-2 text-muted-foreground">Affiliate campaign portal</p>
-        <h2 className="mt-12 text-2xl font-semibold">Campaigns</h2>
-        <ul className="mt-4 space-y-2">
-          {campaigns?.map((c) => (
-            <li key={c.slug}>
+      <SiteHeader />
+
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-hero-gradient">
+        <div className="container mx-auto px-4 pb-24 pt-20 md:pt-32">
+          <div className="mx-auto max-w-4xl text-center animate-fade-up">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan animate-pulse" />
+              Trusted by 250k+ savvy consumers
+            </span>
+            <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.05] tracking-tight text-foreground md:text-7xl">
+              Precision Insights for{" "}
+              <span className="text-gradient italic">Health & Wealth.</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl">
+              Editorial buyer's guides, side-by-side comparisons, and verified offers
+              from the brands you already trust.
+            </p>
+
+            {/* Search bar */}
+            <form
+              onSubmit={(e) => e.preventDefault()}
+              className="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-elegant)]"
+            >
+              <Search className="ml-3 h-5 w-5 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search verticals — health, insurance, home..."
+                className="flex-1 bg-transparent px-2 py-3 text-sm outline-none placeholder:text-muted-foreground"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+              >
+                Search
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* BENTO GRID */}
+      <section id="verticals" className="container mx-auto px-4 py-20">
+        <div className="mb-12 flex items-end justify-between">
+          <div>
+            <p className="text-sm font-medium uppercase tracking-widest text-cyan">Verticals</p>
+            <h2 className="mt-2 font-serif text-4xl font-bold md:text-5xl">Where smart money goes.</h2>
+          </div>
+        </div>
+
+        <div className="grid auto-rows-[220px] grid-cols-1 gap-4 md:grid-cols-4">
+          {filtered.map((c, idx) => {
+            const meta = VERTICAL_META[c.slug] ?? {
+              icon: BadgeCheck,
+              size: idx === 0 ? "md:col-span-2 md:row-span-2" : "md:col-span-2",
+              tag: "Featured",
+            };
+            const Icon = meta.icon;
+            const heroImg = c.hero_image_url ?? meta.image;
+            const isLarge = meta.size.includes("row-span-2");
+
+            return (
               <Link
+                key={c.slug}
                 to="/$slug"
                 params={{ slug: c.slug }}
-                className="text-primary underline"
+                className={`group relative overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-elegant)] ${meta.size}`}
               >
-                /{c.slug} — {c.category_name}: {c.headline}
+                {isLarge && heroImg && (
+                  <>
+                    <img
+                      src={heroImg}
+                      alt={c.headline}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/40 to-transparent" />
+                  </>
+                )}
+                <div className={`relative flex h-full flex-col justify-between p-6 ${isLarge ? "text-primary-foreground" : ""}`}>
+                  <div className="flex items-center justify-between">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${isLarge ? "bg-white/15 text-white backdrop-blur" : "bg-accent text-accent-foreground"}`}>
+                      <BadgeCheck className="h-3 w-3" />
+                      {meta.tag}
+                    </span>
+                    <ArrowUpRight className={`h-5 w-5 transition-transform group-hover:rotate-45 ${isLarge ? "text-white" : "text-muted-foreground"}`} />
+                  </div>
+                  <div>
+                    <Icon className={`mb-3 h-6 w-6 ${isLarge ? "text-cyan" : "text-primary"}`} />
+                    <p className={`text-xs font-medium uppercase tracking-wider ${isLarge ? "text-cyan" : "text-muted-foreground"}`}>
+                      {c.category_name}
+                    </p>
+                    <h3 className={`mt-1 font-serif text-2xl font-bold leading-tight md:text-3xl ${isLarge ? "text-white" : "text-foreground"}`}>
+                      {c.headline}
+                    </h3>
+                    {c.subheadline && (
+                      <p className={`mt-2 line-clamp-2 text-sm ${isLarge ? "text-white/80" : "text-muted-foreground"}`}>
+                        {c.subheadline}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-12">
-          <Link to="/admin" className="text-sm text-muted-foreground underline">
-            Admin →
-          </Link>
+            );
+          })}
         </div>
-      </div>
+      </section>
+
+      {/* MARQUEE */}
+      <section className="border-y border-border bg-secondary/40 py-10">
+        <p className="mb-6 text-center text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          Featuring offers from category leaders
+        </p>
+        <div className="relative overflow-hidden">
+          <div className="flex w-max animate-marquee gap-16 px-8 grayscale opacity-60">
+            {[...BRANDS, ...BRANDS].map((b, i) => (
+              <span key={i} className="font-serif text-2xl font-bold text-foreground">
+                {b}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }
