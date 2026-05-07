@@ -6,11 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
+import { CATEGORY_OPTIONS } from "@/lib/categories";
 import {
   adminLogin,
   adminListData,
   adminUpsertCampaign,
   adminDeleteCampaign,
+  adminGenerateCampaignContent,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
