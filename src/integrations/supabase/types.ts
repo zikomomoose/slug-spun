@@ -17,9 +17,15 @@ export type Database = {
       campaigns: {
         Row: {
           category_name: string
+          comparison_rows: Json
           created_at: string
           headline: string
           hero_image_url: string | null
+          lead_cta_label: string | null
+          lead_headline: string | null
+          lead_subheadline: string | null
+          meta_title: string | null
+          og_image_url: string | null
           partner_logos: Json | null
           primary_cta_link: string | null
           seo_description: string | null
@@ -29,9 +35,15 @@ export type Database = {
         }
         Insert: {
           category_name: string
+          comparison_rows?: Json
           created_at?: string
           headline: string
           hero_image_url?: string | null
+          lead_cta_label?: string | null
+          lead_headline?: string | null
+          lead_subheadline?: string | null
+          meta_title?: string | null
+          og_image_url?: string | null
           partner_logos?: Json | null
           primary_cta_link?: string | null
           seo_description?: string | null
@@ -41,9 +53,15 @@ export type Database = {
         }
         Update: {
           category_name?: string
+          comparison_rows?: Json
           created_at?: string
           headline?: string
           hero_image_url?: string | null
+          lead_cta_label?: string | null
+          lead_headline?: string | null
+          lead_subheadline?: string | null
+          meta_title?: string | null
+          og_image_url?: string | null
           partner_logos?: Json | null
           primary_cta_link?: string | null
           seo_description?: string | null
@@ -74,6 +92,27 @@ export type Database = {
           id?: string
           name?: string | null
           source_slug?: string | null
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          brand_name: string
+          id: boolean
+          logo_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          brand_name?: string
+          id?: boolean
+          logo_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          brand_name?: string
+          id?: boolean
+          logo_url?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
