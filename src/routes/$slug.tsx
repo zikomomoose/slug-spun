@@ -52,18 +52,30 @@ export const Route = createFileRoute("/$slug")({
     return { meta };
   },
   component: CampaignPage,
-  notFoundComponent: () => (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="font-serif text-7xl font-bold text-gradient">404</h1>
-        <p className="mt-3 text-muted-foreground">This campaign doesn't exist.</p>
-      </div>
-    </div>
-  ),
+  notFoundComponent: NotFoundPage,
   errorComponent: ({ error }) => (
     <div className="p-8 text-center text-destructive">{error.message}</div>
   ),
 });
+
+function NotFoundPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
+        <p className="text-sm font-medium uppercase tracking-widest text-cyan">404</p>
+        <h1 className="mt-3 font-serif text-5xl font-bold md:text-6xl">Campaign not found</h1>
+        <p className="mt-4 max-w-md text-muted-foreground">
+          We couldn't find a campaign at this URL. It may have moved or been retired.
+        </p>
+        <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-all hover:shadow-[var(--shadow-glow)]">
+          Back to home
+        </Link>
+      </div>
+      <SiteFooter />
+    </div>
+  );
+}
 
 function CampaignPage() {
   const { slug } = Route.useParams();
