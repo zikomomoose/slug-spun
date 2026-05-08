@@ -41,11 +41,11 @@ export const adminUpsertCampaign = createServerFn({ method: "POST" })
         .eq("slug", c.slug)
         .maybeSingle();
       if (existing) throw new Error(`A campaign with slug "${c.slug}" already exists`);
-      const { error } = await supabaseAdmin.from("campaigns").insert(c);
+      const { error } = await supabaseAdmin.from("campaigns").insert(c as any);
       if (error) throw error;
     } else {
       const { slug, ...rest } = c;
-      const { error } = await supabaseAdmin.from("campaigns").update(rest).eq("slug", slug);
+      const { error } = await supabaseAdmin.from("campaigns").update(rest as any).eq("slug", slug);
       if (error) throw error;
     }
     return { ok: true };
