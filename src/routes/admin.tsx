@@ -195,15 +195,19 @@ function AdminPage() {
               <label className="flex flex-col gap-1 text-sm">
                 <span className="text-muted-foreground">Slug / Category (URL: moneyme.ink/[slug])</span>
                 <select
-                  className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                  className="h-9 rounded-md border border-input bg-transparent px-3 text-sm disabled:opacity-60"
                   value={editing.slug ?? ""}
                   onChange={(e) => setEditing({ ...editing, slug: e.target.value, category_name: "" })}
+                  disabled={!editing.__isNew}
                 >
                   <option value="">Select category…</option>
                   {CATEGORY_OPTIONS.map((c) => (
                     <option key={c.slug} value={c.slug}>/{c.slug} — {c.label}</option>
                   ))}
                 </select>
+                {!editing.__isNew && (
+                  <span className="text-xs text-muted-foreground">Slug can't be changed after creation.</span>
+                )}
               </label>
 
               <label className="flex flex-col gap-1 text-sm">
