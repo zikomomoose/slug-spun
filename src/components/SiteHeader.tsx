@@ -4,9 +4,9 @@ import { Logo } from "./Logo";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 glass">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+      <div className="container mx-auto flex h-20 items-center justify-between px-4">
         <Link to="/" className="flex items-center gap-2">
-          <Logo className="h-9" />
+          <Logo className="text-3xl md:text-4xl" />
         </Link>
         <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
           <Link to="/$slug" params={{ slug: "health" }} className="text-muted-foreground transition-colors hover:text-foreground">Health</Link>
