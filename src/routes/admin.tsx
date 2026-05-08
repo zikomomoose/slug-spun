@@ -61,16 +61,26 @@ function AdminPage() {
 
   async function save(c: any) {
     try {
-      const payload = { ...c };
-      if (typeof payload.partner_logos === "string") {
-        try { payload.partner_logos = JSON.parse(payload.partner_logos); } catch { payload.partner_logos = []; }
-      }
-      if (typeof payload.comparison_rows === "string") {
-        try { payload.comparison_rows = JSON.parse(payload.comparison_rows); } catch { payload.comparison_rows = []; }
+      const payload: Record<string, any> = { ...c };
+      const parseJsonField = (v: any, fallback: any) => {
+        if (Array.isArray(v) || (v && typeof v === "object")) return v;
+        if (typeof v === "string" && v.trim()) {
+          try { return JSON.parse(v); } catch { return fallback; }
+        }
+        return fallback;
+      };
+      payload.partner_logos = parseJsonField(payload.partner_logos, []);
+      payload.comparison_rows = parseJsonField(payload.comparison_rows, []);
+      for (const k of Object.keys(payload)) {
+        if (payload[k] === "") payload[k] = null;
       }
       delete payload.created_at;
       delete payload.updated_at;
-      await adminUpsertCampaign({ data: { password, campaign: payload } });
+      delete payload.__isNew;
+      if (!payload.slug) throw new Error("Please select a category (slug)");
+      if (!payload.headline) throw new Error("Headline is required");
+      if (!payload.category_name) throw new Error("Subcategory is required");
+      await adminUpsertCampaign({ data: { password, campaign: payload, isNew: !!c.__isNew } });
       toast.success("Saved");
       setEditing(null);
       await refresh();
