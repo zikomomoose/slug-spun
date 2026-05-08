@@ -61,16 +61,26 @@ function AdminPage() {
 
   async function save(c: any) {
     try {
-      const payload = { ...c };
-      if (typeof payload.partner_logos === "string") {
-        try { payload.partner_logos = JSON.parse(payload.partner_logos); } catch { payload.partner_logos = []; }
-      }
-      if (typeof payload.comparison_rows === "string") {
-        try { payload.comparison_rows = JSON.parse(payload.comparison_rows); } catch { payload.comparison_rows = []; }
+      const payload: Record<string, any> = { ...c };
+      const parseJsonField = (v: any, fallback: any) => {
+        if (Array.isArray(v) || (v && typeof v === "object")) return v;
+        if (typeof v === "string" && v.trim()) {
+          try { return JSON.parse(v); } catch { return fallback; }
+        }
+        return fallback;
+      };
+      payload.partner_logos = parseJsonField(payload.partner_logos, []);
+      payload.comparison_rows = parseJsonField(payload.comparison_rows, []);
+      for (const k of Object.keys(payload)) {
+        if (payload[k] === "") payload[k] = null;
       }
       delete payload.created_at;
       delete payload.updated_at;
-      await adminUpsertCampaign({ data: { password, campaign: payload } });
+      delete payload.__isNew;
+      if (!payload.slug) throw new Error("Please select a category (slug)");
+      if (!payload.headline) throw new Error("Headline is required");
+      if (!payload.category_name) throw new Error("Subcategory is required");
+      await adminUpsertCampaign({ data: { password, campaign: payload, isNew: !!c.__isNew } });
       toast.success("Saved");
       setEditing(null);
       await refresh();
@@ -126,7 +136,7 @@ function AdminPage() {
         <section className="mb-12">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-semibold">Campaigns ({campaigns.length})</h2>
-            <Button onClick={() => setEditing({ slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", lead_headline: "", lead_subheadline: "", lead_cta_label: "", meta_title: "", og_image_url: "" })}>
+            <Button onClick={() => setEditing({ __isNew: true, slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", lead_headline: "", lead_subheadline: "", lead_cta_label: "", meta_title: "", og_image_url: "" })}>
               + New campaign
             </Button>
           </div>
@@ -185,15 +195,19 @@ function AdminPage() {
               <label className="flex flex-col gap-1 text-sm">
                 <span className="text-muted-foreground">Slug / Category (URL: moneyme.ink/[slug])</span>
                 <select
-                  className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                  className="h-9 rounded-md border border-input bg-transparent px-3 text-sm disabled:opacity-60"
                   value={editing.slug ?? ""}
                   onChange={(e) => setEditing({ ...editing, slug: e.target.value, category_name: "" })}
+                  disabled={!editing.__isNew}
                 >
                   <option value="">Select category…</option>
                   {CATEGORY_OPTIONS.map((c) => (
                     <option key={c.slug} value={c.slug}>/{c.slug} — {c.label}</option>
                   ))}
                 </select>
+                {!editing.__isNew && (
+                  <span className="text-xs text-muted-foreground">Slug can't be changed after creation.</span>
+                )}
               </label>
 
               <label className="flex flex-col gap-1 text-sm">

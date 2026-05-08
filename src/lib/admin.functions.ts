@@ -28,11 +28,26 @@ export const adminListData = createServerFn({ method: "POST" })
   });
 
 export const adminUpsertCampaign = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; campaign: Record<string, any> }) => d)
+  .inputValidator((d: { password: string; campaign: Record<string, any>; isNew?: boolean }) => d)
   .handler(async ({ data }) => {
     checkPassword(data.password);
-    const { error } = await supabaseAdmin.from("campaigns").upsert(data.campaign, { onConflict: "slug" });
-    if (error) throw error;
+    const c = data.campaign;
+    if (!c.slug || typeof c.slug !== "string") throw new Error("Slug is required");
+
+    if (data.isNew) {
+      const { data: existing } = await supabaseAdmin
+        .from("campaigns")
+        .select("slug")
+        .eq("slug", c.slug)
+        .maybeSingle();
+      if (existing) throw new Error(`A campaign with slug "${c.slug}" already exists`);
+      const { error } = await supabaseAdmin.from("campaigns").insert(c as any);
+      if (error) throw error;
+    } else {
+      const { slug, ...rest } = c;
+      const { error } = await supabaseAdmin.from("campaigns").update(rest as any).eq("slug", slug);
+      if (error) throw error;
+    }
     return { ok: true };
   });
 
