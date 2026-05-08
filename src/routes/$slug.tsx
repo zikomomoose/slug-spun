@@ -32,7 +32,7 @@ export const Route = createFileRoute("/$slug")({
   head: ({ loaderData }) => {
     const c = loaderData?.campaign;
     if (!c) return { meta: [] };
-    const title = c.meta_title || `${c.headline} — Moneyme.ink`;
+    const title = c.meta_title || `${c.headline} — Moneyme`;
     const description = c.seo_description || c.subheadline || "";
     const image = c.og_image_url || c.hero_image_url || undefined;
     const meta: Array<Record<string, string>> = [

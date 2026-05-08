@@ -10,9 +10,9 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Moneyme.ink — Precision Insights for Health & Wealth" },
+      { title: "Moneyme — Precision Insights for Health & Wealth" },
       { name: "description", content: "Verified savings, expert comparisons and exclusive offers across health, insurance, home services and shopping." },
-      { property: "og:title", content: "Moneyme.ink — Precision Insights for Health & Wealth" },
+      { property: "og:title", content: "Moneyme — Precision Insights for Health & Wealth" },
       { property: "og:description", content: "Verified savings, expert comparisons and exclusive offers across health, insurance, home services and shopping." },
     ],
   }),

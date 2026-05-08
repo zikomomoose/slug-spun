@@ -73,10 +73,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Moneyme.ink — Precision Insights for Health & Wealth" },
+      { title: "Moneyme — Precision Insights for Health & Wealth" },
       { name: "description", content: "Editorial buyer's guides, verified offers and side-by-side comparisons across health, insurance, home services and shopping." },
-      { name: "author", content: "Moneyme.ink" },
-      { property: "og:title", content: "Moneyme.ink — Precision Insights for Health & Wealth" },
+      { name: "author", content: "Moneyme" },
+      { property: "og:title", content: "Moneyme — Precision Insights for Health & Wealth" },
       { property: "og:description", content: "Editorial buyer's guides, verified offers and side-by-side comparisons across health, insurance, home services and shopping." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
