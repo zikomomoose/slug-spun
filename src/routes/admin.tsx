@@ -136,7 +136,7 @@ function AdminPage() {
         <section className="mb-12">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-semibold">Campaigns ({campaigns.length})</h2>
-            <Button onClick={() => setEditing({ slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", lead_headline: "", lead_subheadline: "", lead_cta_label: "", meta_title: "", og_image_url: "" })}>
+            <Button onClick={() => setEditing({ __isNew: true, slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", lead_headline: "", lead_subheadline: "", lead_cta_label: "", meta_title: "", og_image_url: "" })}>
               + New campaign
             </Button>
           </div>
