@@ -67,20 +67,31 @@ export const adminGenerateCampaignContent = createServerFn({ method: "POST" })
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
 
-    const prompt = `You are generating editorial content for a fintech-style buyer's guide page.
+    const prompt = `You are an editorial writer for a premium consumer-finance / lifestyle publication (think The Verge × NerdWallet).
+Write a long-form buyer's guide article.
+
 Category slug: "${data.slug}"
 Subcategory: "${data.category_name}"
 Headline: "${data.headline}"
 
 Return ONLY valid JSON (no markdown fences) matching exactly:
 {
-  "partner_logos": ["BrandA", "BrandB", "BrandC", "BrandD", "BrandE", "BrandF"],
+  "author_name": "Realistic full name",
+  "read_time": "X min read",
+  "blog_content": "<p>Long HTML article body...</p>",
+  "partner_logos": ["BrandA","BrandB","BrandC","BrandD","BrandE","BrandF"],
   "comparison_rows": [
-    {"provider": "Brand name", "price": "$XX/mo", "best_for": "short reason", "rating": "4.8"},
-    ... 5 total rows
+    {"provider":"Brand name","price":"$XX/mo","best_for":"short reason","rating":"4.8"}
   ]
 }
-Use realistic, well-known brand names appropriate to the category. Vary prices and ratings between 4.3 and 4.9.`;
+
+Rules:
+- "blog_content" must be 700-1000 words of clean semantic HTML using <h2>, <h3>, <p>, <ul>, <li>, <strong>, <em>, and <blockquote>. Do NOT include <html>, <body>, <head>, <script>, or inline styles. No markdown.
+- Open with a strong editorial hook paragraph, then 3-5 H2 sections covering: what to look for, top picks (mention 2-3 of the partner brands inline as <strong>brand names</strong>), pricing, and a final verdict.
+- Tone: confident, expert, conversational — like a senior editor.
+- "comparison_rows": exactly 5 rows. Use realistic, well-known brand names appropriate to the category. Vary prices and ratings between 4.3 and 4.9.
+- "partner_logos": exactly 6 brand names, overlapping with the comparison_rows brands.
+- "read_time" between "5 min read" and "9 min read".`;
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -100,7 +111,7 @@ Use realistic, well-known brand names appropriate to the category. Vary prices a
     const json = await res.json();
     const text: string = json.choices?.[0]?.message?.content ?? "";
     const cleaned = text.replace(/```json\s*|\s*```/g, "").trim();
-    let parsed: { partner_logos: string[]; comparison_rows: any[] };
+    let parsed: { partner_logos: string[]; comparison_rows: any[]; blog_content?: string; author_name?: string; read_time?: string };
     try {
       parsed = JSON.parse(cleaned);
     } catch {

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Search, Heart, Home, Shield, ShoppingBag, BadgeCheck, ArrowUpRight } from "lucide-react";
+import { Search, BadgeCheck, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
@@ -22,26 +22,14 @@ export const Route = createFileRoute("/")({
 
 const VERTICAL_META: Record<string, { icon: any; image?: string; size: string; tag?: string }> = {
   health: {
-    icon: Heart,
+    icon: BadgeCheck,
     image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=1400&q=80",
     size: "md:col-span-2 md:row-span-2",
     tag: "Wellness",
   },
-  insurance: {
-    icon: Shield,
-    size: "md:col-span-2",
-    tag: "Verified",
-  },
-  home: {
-    icon: Home,
-    size: "md:col-span-2",
-    tag: "Verified",
-  },
-  shopping: {
-    icon: ShoppingBag,
-    size: "md:col-span-2",
-    tag: "Top Savings",
-  },
+  insurance: { icon: BadgeCheck, size: "md:col-span-2", tag: "Verified" },
+  home: { icon: BadgeCheck, size: "md:col-span-2", tag: "Verified" },
+  shopping: { icon: BadgeCheck, size: "md:col-span-2", tag: "Top Savings" },
 };
 
 function Index() {
@@ -51,7 +39,8 @@ function Index() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("campaigns")
-        .select("slug, category_name, headline, subheadline, hero_image_url, partner_logos");
+        .select("slug, category_name, headline, subheadline, hero_image_url, partner_logos, author_name, read_time, published_date")
+        .order("published_date", { ascending: false, nullsFirst: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -110,64 +99,66 @@ function Index() {
         </div>
       </section>
 
-      {/* BENTO GRID */}
+      {/* BENTO BLOG GRID */}
       <section id="verticals" className="container mx-auto px-4 py-20">
         <div className="mb-12 flex items-end justify-between">
           <div>
-            <p className="text-sm font-medium uppercase tracking-widest text-cyan">Verticals</p>
-            <h2 className="mt-2 font-serif text-4xl font-bold md:text-5xl">Where smart money goes.</h2>
+            <p className="text-sm font-medium uppercase tracking-widest text-cyan">Latest articles</p>
+            <h2 className="mt-2 font-serif text-4xl font-bold md:text-5xl">Editorial buyer's guides.</h2>
           </div>
         </div>
 
-        <div className="grid auto-rows-[220px] grid-cols-1 gap-4 md:grid-cols-4">
+        <div className="grid auto-rows-[280px] grid-cols-1 gap-5 md:grid-cols-4">
           {filtered.map((c, idx) => {
             const meta = VERTICAL_META[c.slug] ?? {
               icon: BadgeCheck,
               size: idx === 0 ? "md:col-span-2 md:row-span-2" : "md:col-span-2",
-              tag: "Featured",
+              tag: c.category_name,
             };
-            const Icon = meta.icon;
             const heroImg = c.hero_image_url ?? meta.image;
             const isLarge = meta.size.includes("row-span-2");
+            const author = (c as any).author_name ?? "Moneyme Editorial";
+            const readTime = (c as any).read_time ?? "6 min read";
 
             return (
               <Link
                 key={c.slug}
                 to="/$slug"
                 params={{ slug: c.slug }}
-                className={`group relative overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-elegant)] ${meta.size}`}
+                className={`group relative isolate overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-elegant)] ${meta.size}`}
               >
-                {isLarge && heroImg && (
+                {heroImg && (
                   <>
                     <img
                       src={heroImg}
                       alt={c.headline}
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
                   </>
                 )}
-                <div className={`relative flex h-full flex-col justify-between p-6 ${isLarge ? "text-primary-foreground" : ""}`}>
+                <div className="relative flex h-full flex-col justify-between p-6 text-white">
                   <div className="flex items-center justify-between">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${isLarge ? "bg-white/15 text-white backdrop-blur" : "bg-accent text-accent-foreground"}`}>
-                      <BadgeCheck className="h-3 w-3" />
-                      {meta.tag}
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-white backdrop-blur">
+                      {c.category_name}
                     </span>
-                    <ArrowUpRight className={`h-5 w-5 transition-transform group-hover:rotate-45 ${isLarge ? "text-white" : "text-muted-foreground"}`} />
+                    <ArrowUpRight className="h-5 w-5 text-white/80 transition-transform group-hover:rotate-45" />
                   </div>
                   <div>
-                    <Icon className={`mb-3 h-6 w-6 ${isLarge ? "text-cyan" : "text-primary"}`} />
-                    <p className={`text-xs font-medium uppercase tracking-wider ${isLarge ? "text-cyan" : "text-muted-foreground"}`}>
-                      {c.category_name}
-                    </p>
-                    <h3 className={`mt-1 font-serif text-2xl font-bold leading-tight md:text-3xl ${isLarge ? "text-white" : "text-foreground"}`}>
+                    <h3 className={`font-serif font-bold leading-tight ${isLarge ? "text-3xl md:text-4xl" : "text-2xl"}`}>
                       {c.headline}
                     </h3>
-                    {c.subheadline && (
-                      <p className={`mt-2 line-clamp-2 text-sm ${isLarge ? "text-white/80" : "text-muted-foreground"}`}>
-                        {c.subheadline}
-                      </p>
+                    {isLarge && c.subheadline && (
+                      <p className="mt-2 line-clamp-2 text-sm text-white/80">{c.subheadline}</p>
                     )}
+                    <div className="mt-4 flex items-center gap-2 text-xs text-white/80">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 font-serif text-[10px] font-semibold">
+                        {author.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
+                      </div>
+                      <span className="font-medium text-white">{author}</span>
+                      <span className="text-white/50">·</span>
+                      <span>{readTime}</span>
+                    </div>
                   </div>
                 </div>
               </Link>

@@ -137,3 +137,57 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-up { animation: fade-up 0.7s ease-out both; }
+
+/* Editorial article body — Medium / The Verge style */
+.prose-editorial {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  line-height: 1.75;
+  color: var(--color-foreground);
+}
+.prose-editorial > * + * { margin-top: 1.25em; }
+.prose-editorial h2 {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 2.2em;
+  margin-bottom: 0.6em;
+  line-height: 1.2;
+}
+.prose-editorial h3 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-top: 1.8em;
+  margin-bottom: 0.4em;
+}
+.prose-editorial p { color: color-mix(in oklab, var(--color-foreground) 88%, transparent); }
+.prose-editorial a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  font-weight: 500;
+}
+.prose-editorial a:hover { text-decoration-thickness: 2px; }
+.prose-editorial strong { color: var(--color-foreground); font-weight: 700; }
+.prose-editorial em { font-style: italic; }
+.prose-editorial ul, .prose-editorial ol {
+  padding-left: 1.4em;
+  list-style: disc;
+}
+.prose-editorial ol { list-style: decimal; }
+.prose-editorial li { margin-top: 0.5em; }
+.prose-editorial blockquote {
+  border-left: 4px solid var(--cyan);
+  padding: 0.2em 0 0.2em 1.2em;
+  font-style: italic;
+  color: color-mix(in oklab, var(--color-foreground) 75%, transparent);
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.prose-editorial img {
+  border-radius: 0.75rem;
+  margin: 1.6em 0;
+}

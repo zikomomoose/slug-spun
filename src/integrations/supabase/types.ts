@@ -16,6 +16,8 @@ export type Database = {
     Tables: {
       campaigns: {
         Row: {
+          author_name: string | null
+          blog_content: string | null
           category_name: string
           comparison_rows: Json
           created_at: string
@@ -28,12 +30,16 @@ export type Database = {
           og_image_url: string | null
           partner_logos: Json | null
           primary_cta_link: string | null
+          published_date: string | null
+          read_time: string | null
           seo_description: string | null
           slug: string
           subheadline: string | null
           updated_at: string
         }
         Insert: {
+          author_name?: string | null
+          blog_content?: string | null
           category_name: string
           comparison_rows?: Json
           created_at?: string
@@ -46,12 +52,16 @@ export type Database = {
           og_image_url?: string | null
           partner_logos?: Json | null
           primary_cta_link?: string | null
+          published_date?: string | null
+          read_time?: string | null
           seo_description?: string | null
           slug: string
           subheadline?: string | null
           updated_at?: string
         }
         Update: {
+          author_name?: string | null
+          blog_content?: string | null
           category_name?: string
           comparison_rows?: Json
           created_at?: string
@@ -64,6 +74,8 @@ export type Database = {
           og_image_url?: string | null
           partner_logos?: Json | null
           primary_cta_link?: string | null
+          published_date?: string | null
+          read_time?: string | null
           seo_description?: string | null
           slug?: string
           subheadline?: string | null

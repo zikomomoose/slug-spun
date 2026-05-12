@@ -1,10 +1,9 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { BadgeCheck, Check, Star, ArrowRight } from "lucide-react";
+import { Check, ArrowRight, Calendar, Clock } from "lucide-react";
 
 type ComparisonRow = {
   provider: string;
@@ -64,9 +63,9 @@ function NotFoundPage() {
       <SiteHeader />
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
         <p className="text-sm font-medium uppercase tracking-widest text-cyan">404</p>
-        <h1 className="mt-3 font-serif text-5xl font-bold md:text-6xl">Campaign not found</h1>
+        <h1 className="mt-3 font-serif text-5xl font-bold md:text-6xl">Article not found</h1>
         <p className="mt-4 max-w-md text-muted-foreground">
-          We couldn't find a campaign at this URL. It may have moved or been retired.
+          We couldn't find this article. It may have moved or been retired.
         </p>
         <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-all hover:shadow-[var(--shadow-glow)]">
           Back to home
@@ -88,153 +87,144 @@ function CampaignPage() {
 
   if (!data) return null;
 
-  const logos = Array.isArray(data.partner_logos) ? (data.partner_logos as string[]) : [];
   const rows = Array.isArray(data.comparison_rows) ? (data.comparison_rows as unknown as ComparisonRow[]) : [];
-  const leadHeadline = data.lead_headline || "Get Exclusive Access to Verified Savings.";
-  const leadSub = data.lead_subheadline ||
-    `Join 250k+ readers receiving curated ${data.category_name.toLowerCase()} offers, expert reviews and limited-time discounts.`;
-  const leadCta = data.lead_cta_label || "Unlock Verified Savings";
+  const author = (data as any).author_name || "Moneyme Editorial";
+  const readTime = (data as any).read_time || "6 min read";
+  const published = (data as any).published_date || data.created_at;
+  const blogHtml = (data as any).blog_content as string | null;
+
+  const publishedFmt = published
+    ? new Date(published).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
+    : "";
+
+  const topPick = rows[0];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-24">
       <SiteHeader />
 
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-hero-gradient">
-        <div className="container mx-auto grid gap-12 px-4 py-16 md:grid-cols-2 md:py-24">
-          <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium uppercase tracking-widest text-muted-foreground backdrop-blur">
-              <BadgeCheck className="h-3 w-3 text-cyan" />
-              {data.category_name} · Buyer's Guide
-            </span>
-            <h1 className="mt-6 font-serif text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">
-              {data.headline}
-            </h1>
-            {data.subheadline && (
-              <p className="mt-5 text-lg text-muted-foreground md:text-xl">{data.subheadline}</p>
-            )}
+      {/* ARTICLE HEADER */}
+      <article className="container mx-auto max-w-3xl px-4 pt-12 md:pt-20">
+        <Link
+          to="/"
+          className="text-xs font-medium uppercase tracking-widest text-cyan hover:underline"
+        >
+          {data.category_name}
+        </Link>
+        <h1 className="mt-4 font-serif text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">
+          {data.headline}
+        </h1>
+        {data.subheadline && (
+          <p className="mt-6 font-serif text-xl leading-relaxed text-muted-foreground md:text-2xl">
+            {data.subheadline}
+          </p>
+        )}
 
-            <div className="mt-8 flex flex-wrap items-center gap-6">
-              <div className="flex items-center gap-1 text-cyan">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-cyan" />
-                ))}
-                <span className="ml-2 text-sm text-foreground">4.9 · 12,400 reviews</span>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-border py-5 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-serif text-sm font-semibold text-foreground">
+              {author.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
+            </div>
+            <span className="font-medium text-foreground">{author}</span>
+          </div>
+          {publishedFmt && (
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5" /> {publishedFmt}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5" /> {readTime}
+          </span>
+        </div>
+      </article>
+
+      {/* HERO IMAGE */}
+      {data.hero_image_url && (
+        <div className="container mx-auto max-w-4xl px-4 pt-10">
+          <img
+            src={data.hero_image_url}
+            alt={data.headline}
+            className="aspect-[16/9] w-full rounded-2xl object-cover shadow-[var(--shadow-elegant)]"
+          />
+        </div>
+      )}
+
+      {/* ARTICLE BODY */}
+      <div className="container mx-auto max-w-3xl px-4 py-12 md:py-16">
+        {blogHtml ? (
+          <div
+            className="prose-editorial"
+            dangerouslySetInnerHTML={{ __html: blogHtml }}
+          />
+        ) : (
+          <p className="text-muted-foreground">No article content yet.</p>
+        )}
+      </div>
+
+      {/* FEATURED DEALS — comparison table */}
+      {rows.length > 0 && (
+        <section className="container mx-auto max-w-5xl px-4 pb-20">
+          <div className="rounded-3xl border border-border bg-secondary/30 p-6 md:p-10">
+            <p className="text-sm font-medium uppercase tracking-widest text-cyan">Featured deals</p>
+            <h2 className="mt-2 font-serif text-3xl font-bold md:text-4xl">Top picks, side by side.</h2>
+            <p className="mt-2 text-muted-foreground">
+              Editor-vetted offers — evaluated on price, coverage, support, and reputation.
+            </p>
+
+            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-secondary/60 text-xs uppercase tracking-wider text-muted-foreground">
+                    <tr>
+                      <th className="px-6 py-4">Provider</th>
+                      <th className="px-6 py-4">Starting Price</th>
+                      <th className="px-6 py-4">Best For</th>
+                      <th className="px-6 py-4">Verified</th>
+                      <th className="px-6 py-4 text-right">Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {rows.map((row, i) => (
+                      <tr key={`${row.provider}-${i}`} className="transition-colors hover:bg-secondary/40">
+                        <td className="px-6 py-5 font-serif text-lg font-semibold">{row.provider}</td>
+                        <td className="px-6 py-5">{row.price ?? "—"}</td>
+                        <td className="px-6 py-5 text-muted-foreground">{row.best_for ?? "—"}</td>
+                        <td className="px-6 py-5"><Check className="h-5 w-5 text-cyan" /></td>
+                        <td className="px-6 py-5 text-right font-medium">{row.rating ? `${row.rating} ★` : "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
-
-            {data.primary_cta_link && (
-              <a
-                href={data.primary_cta_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-all hover:shadow-[var(--shadow-glow)]"
-              >
-                See Top Picks
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </a>
-            )}
-          </div>
-
-          {data.hero_image_url && (
-            <div className="relative animate-fade-up">
-              <div className="absolute -inset-4 rounded-3xl bg-cyan/20 blur-3xl" />
-              <img
-                src={data.hero_image_url}
-                alt={data.headline}
-                className="relative aspect-[4/3] w-full rounded-2xl object-cover shadow-[var(--shadow-elegant)]"
-              />
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* PARTNER LOGOS */}
-      {logos.length > 0 && (
-        <section className="border-y border-border bg-secondary/40 py-10">
-          <p className="mb-6 text-center text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Compared providers
-          </p>
-          <div className="container mx-auto flex flex-wrap items-center justify-center gap-x-12 gap-y-4 px-4">
-            {logos.map((l) => (
-              <span key={l} className="font-serif text-2xl font-bold text-foreground/70">
-                {l}
-              </span>
-            ))}
           </div>
         </section>
       )}
-
-      {/* COMPARISON TABLE */}
-      {rows.length > 0 && (
-        <section className="container mx-auto px-4 py-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-medium uppercase tracking-widest text-cyan">Comparison</p>
-            <h2 className="mt-2 font-serif text-4xl font-bold md:text-5xl">Top picks, side by side.</h2>
-            <p className="mt-3 text-muted-foreground">
-              Our editors evaluated price, coverage, support and reputation.
-            </p>
-          </div>
-
-          <div className="mt-12 overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-elegant)]">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-secondary/60 text-xs uppercase tracking-wider text-muted-foreground">
-                  <tr>
-                    <th className="px-6 py-4">Provider</th>
-                    <th className="px-6 py-4">Starting Price</th>
-                    <th className="px-6 py-4">Best For</th>
-                    <th className="px-6 py-4">Verified</th>
-                    <th className="px-6 py-4 text-right">Rating</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {rows.map((row, i) => (
-                    <tr key={`${row.provider}-${i}`} className="transition-colors hover:bg-secondary/40">
-                      <td className="px-6 py-5 font-serif text-lg font-semibold">{row.provider}</td>
-                      <td className="px-6 py-5 text-foreground">{row.price ?? "—"}</td>
-                      <td className="px-6 py-5 text-muted-foreground">{row.best_for ?? "—"}</td>
-                      <td className="px-6 py-5">
-                        <Check className="h-5 w-5 text-cyan" />
-                      </td>
-                      <td className="px-6 py-5 text-right font-medium">
-                        {row.rating ? `${row.rating} ★` : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* LEAD CAPTURE */}
-      <section className="container mx-auto px-4 pb-24">
-        <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl glass-dark p-8 text-primary-foreground md:p-14">
-          <div className="grid gap-10 md:grid-cols-2 md:items-center">
-            <div>
-              <p className="text-sm font-medium uppercase tracking-widest text-cyan">Exclusive</p>
-              <h2 className="mt-3 font-serif text-3xl font-bold leading-tight md:text-4xl">
-                {leadHeadline}
-              </h2>
-              <p className="mt-4 text-base text-white/70">{leadSub}</p>
-              <ul className="mt-6 space-y-2 text-sm text-white/85">
-                {["Hand-picked offers", "Editor-vetted brands", "Unsubscribe anytime"].map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-cyan" /> {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-2xl bg-background p-6 text-foreground">
-              <LeadCaptureForm sourceSlug={slug} ctaLabel={leadCta} />
-            </div>
-          </div>
-        </div>
-      </section>
 
       <SiteFooter />
+
+      {/* STICKY TOP RECOMMENDATION */}
+      {data.primary_cta_link && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+          <div className="container mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium uppercase tracking-widest text-cyan">Top recommendation</p>
+              <p className="truncate text-sm font-semibold text-foreground">
+                {topPick?.provider ? `${topPick.provider} — ${topPick.best_for ?? "Editor's pick"}` : `Best in ${data.category_name}`}
+              </p>
+            </div>
+            <a
+              href={data.primary_cta_link}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-all hover:shadow-[var(--shadow-glow)]"
+            >
+              View deal
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

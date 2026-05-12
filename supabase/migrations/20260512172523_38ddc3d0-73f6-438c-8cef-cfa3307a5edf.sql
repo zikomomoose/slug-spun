@@ -1,0 +1,5 @@
+ALTER TABLE public.campaigns
+  ADD COLUMN IF NOT EXISTS blog_content TEXT,
+  ADD COLUMN IF NOT EXISTS author_name TEXT,
+  ADD COLUMN IF NOT EXISTS read_time TEXT,
+  ADD COLUMN IF NOT EXISTS published_date TIMESTAMPTZ DEFAULT now();
