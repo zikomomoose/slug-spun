@@ -136,8 +136,8 @@ function AdminPage() {
         <section className="mb-12">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-semibold">Campaigns ({campaigns.length})</h2>
-            <Button onClick={() => setEditing({ __isNew: true, slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", lead_headline: "", lead_subheadline: "", lead_cta_label: "", meta_title: "", og_image_url: "" })}>
-              + New campaign
+            <Button onClick={() => setEditing({ __isNew: true, slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", meta_title: "", og_image_url: "", blog_content: "", author_name: "", read_time: "" })}>
+              + New article
             </Button>
           </div>
           <div className="grid gap-3">
@@ -227,12 +227,11 @@ function AdminPage() {
 
               {[
                 ["headline", "Headline"],
-                ["subheadline", "Subheadline"],
-                ["hero_image_url", "Hero image URL"],
-                ["primary_cta_link", "Primary CTA link"],
-                ["lead_headline", "Lead form headline"],
-                ["lead_subheadline", "Lead form subheadline"],
-                ["lead_cta_label", "Lead CTA button label"],
+                ["subheadline", "Deck / Subheadline"],
+                ["hero_image_url", "Featured image URL"],
+                ["author_name", "Author name"],
+                ["read_time", "Read time (e.g. 6 min read)"],
+                ["primary_cta_link", "Top recommendation affiliate link"],
                 ["meta_title", "SEO meta title"],
                 ["og_image_url", "OG image URL"],
               ].map(([k, label]) => (
@@ -245,10 +244,19 @@ function AdminPage() {
                 <span className="text-muted-foreground">SEO description</span>
                 <Textarea value={editing.seo_description ?? ""} onChange={(e) => setEditing({ ...editing, seo_description: e.target.value })} />
               </label>
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-muted-foreground">Article body (HTML — supports &lt;h2&gt;, &lt;p&gt;, &lt;a&gt;, &lt;strong&gt;, etc.)</span>
+                <Textarea
+                  rows={14}
+                  className="font-mono text-xs"
+                  value={editing.blog_content ?? ""}
+                  onChange={(e) => setEditing({ ...editing, blog_content: e.target.value })}
+                />
+              </label>
 
               <div className="rounded-lg border border-dashed border-border p-3">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm font-medium">Partner logos & comparison table</span>
+                  <span className="text-sm font-medium">AI editorial generator</span>
                   <Button
                     size="sm"
                     variant="outline"
@@ -268,6 +276,9 @@ function AdminPage() {
                           ...editing,
                           partner_logos: out.partner_logos,
                           comparison_rows: out.comparison_rows,
+                          blog_content: out.blog_content ?? editing.blog_content,
+                          author_name: out.author_name ?? editing.author_name,
+                          read_time: out.read_time ?? editing.read_time,
                         });
                         toast.success("Generated with AI");
                       } catch (e: any) {
@@ -277,11 +288,11 @@ function AdminPage() {
                       }
                     }}
                   >
-                    {generating ? "Generating…" : "✨ Generate with AI"}
+                    {generating ? "Generating…" : "✨ Generate article + deals"}
                   </Button>
                 </div>
                 <p className="mb-2 text-xs text-muted-foreground">
-                  Auto-fills 6 partner brands and 5 comparison rows based on your slug + headline.
+                  Generates a 700-1000 word HTML article, author byline, read time, 6 partner brands and a 5-row comparison table.
                 </p>
                 <label className="mb-2 flex flex-col gap-1 text-xs">
                   <span className="text-muted-foreground">Partner logos (JSON array)</span>
