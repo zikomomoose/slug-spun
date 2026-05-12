@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CATEGORY_OPTIONS } from "@/lib/categories";
+import { ImageUpload } from "@/components/admin/ImageUpload";
 import {
   adminLogin,
   adminListData,
@@ -136,17 +137,24 @@ function AdminPage() {
         <section className="mb-12">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-semibold">Campaigns ({campaigns.length})</h2>
-            <Button onClick={() => setEditing({ __isNew: true, slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", meta_title: "", og_image_url: "", blog_content: "", author_name: "", read_time: "" })}>
+            <Button onClick={() => setEditing({ __isNew: true, slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", meta_title: "", og_image_url: "", blog_content: "", author_name: "", read_time: "", display_order: (campaigns[0]?.display_order ?? 0) + 1 })}>
               + New article
             </Button>
           </div>
           <div className="grid gap-3">
-            {campaigns.map((c) => (
+            {[...campaigns]
+              .sort((a, b) => (b.display_order ?? 0) - (a.display_order ?? 0))
+              .map((c) => (
               <Card key={c.slug} className="flex items-center justify-between p-4">
-                <div>
-                  <div className="font-mono text-xs text-muted-foreground">/{c.slug}</div>
-                  <div className="font-semibold">{c.headline}</div>
-                  <div className="text-xs text-muted-foreground">{c.category_name}</div>
+                <div className="flex items-center gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted font-mono text-sm font-bold">
+                    {c.display_order ?? 0}
+                  </div>
+                  <div>
+                    <div className="font-mono text-xs text-muted-foreground">/{c.slug}</div>
+                    <div className="font-semibold">{c.headline}</div>
+                    <div className="text-xs text-muted-foreground">{c.category_name}</div>
+                  </div>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => setEditing(c)}>Edit</Button>
@@ -225,21 +233,42 @@ function AdminPage() {
                 </select>
               </label>
 
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-muted-foreground">Display order (higher = shown first on homepage)</span>
+                <Input
+                  type="number"
+                  value={editing.display_order ?? 0}
+                  onChange={(e) => setEditing({ ...editing, display_order: Number(e.target.value) || 0 })}
+                />
+              </label>
+
               {[
                 ["headline", "Headline"],
                 ["subheadline", "Deck / Subheadline"],
-                ["hero_image_url", "Featured image URL"],
                 ["author_name", "Author name"],
                 ["read_time", "Read time (e.g. 6 min read)"],
                 ["primary_cta_link", "Top recommendation affiliate link"],
                 ["meta_title", "SEO meta title"],
-                ["og_image_url", "OG image URL"],
               ].map(([k, label]) => (
                 <label key={k} className="flex flex-col gap-1 text-sm">
                   <span className="text-muted-foreground">{label}</span>
                   <Input value={editing[k] ?? ""} onChange={(e) => setEditing({ ...editing, [k]: e.target.value })} />
                 </label>
               ))}
+
+              <ImageUpload
+                label="Featured image"
+                value={editing.hero_image_url ?? ""}
+                password={password}
+                onChange={(url) => setEditing({ ...editing, hero_image_url: url })}
+              />
+              <ImageUpload
+                label="OG / social share image"
+                value={editing.og_image_url ?? ""}
+                password={password}
+                onChange={(url) => setEditing({ ...editing, og_image_url: url })}
+              />
+
               <label className="flex flex-col gap-1 text-sm">
                 <span className="text-muted-foreground">SEO description</span>
                 <Textarea value={editing.seo_description ?? ""} onChange={(e) => setEditing({ ...editing, seo_description: e.target.value })} />
