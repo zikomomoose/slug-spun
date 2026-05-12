@@ -3,197 +3,139 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Search, BadgeCheck, ArrowUpRight } from "lucide-react";
-import { useState } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Moneyme — Precision Insights for Health & Wealth" },
-      { name: "description", content: "Verified savings, expert comparisons and exclusive offers across health, insurance, home services and shopping." },
-      { property: "og:title", content: "Moneyme — Precision Insights for Health & Wealth" },
-      { property: "og:description", content: "Verified savings, expert comparisons and exclusive offers across health, insurance, home services and shopping." },
+      { title: "Moneyme — Stories That Stop You Mid-Scroll" },
+      { name: "description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
+      { property: "og:title", content: "Moneyme — Stories That Stop You Mid-Scroll" },
+      { property: "og:description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
     ],
   }),
 });
 
-
-
-const VERTICAL_META: Record<string, { icon: any; image?: string; size: string; tag?: string }> = {
-  health: {
-    icon: BadgeCheck,
-    image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=1400&q=80",
-    size: "md:col-span-2 md:row-span-2",
-    tag: "Wellness",
-  },
-  insurance: { icon: BadgeCheck, size: "md:col-span-2", tag: "Verified" },
-  home: { icon: BadgeCheck, size: "md:col-span-2", tag: "Verified" },
-  shopping: { icon: BadgeCheck, size: "md:col-span-2", tag: "Top Savings" },
-};
+const TRENDING_TAGS = ["TRENDING", "VIRAL", "MUST READ", "EDITOR'S PICK", "BREAKING"] as const;
 
 function Index() {
-  const [query, setQuery] = useState("");
   const { data: campaigns } = useQuery({
     queryKey: ["campaigns"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("campaigns")
-        .select("slug, category_name, headline, subheadline, hero_image_url, partner_logos, author_name, read_time, published_date")
+        .select("slug, category_name, headline, subheadline, hero_image_url, author_name, read_time, published_date")
         .order("published_date", { ascending: false, nullsFirst: false });
       if (error) throw error;
       return data ?? [];
     },
   });
 
-  const filtered = (campaigns ?? [])
-    .filter(
-      (c) =>
-        !query ||
-        c.headline.toLowerCase().includes(query.toLowerCase()) ||
-        c.category_name.toLowerCase().includes(query.toLowerCase()),
-    )
-    .slice(0, 5);
+  const list = (campaigns ?? []).slice(0, 8);
+  const featured = list[0];
+  const rest = list.slice(1);
 
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-hero-gradient">
-        <div className="container mx-auto px-4 pb-24 pt-20 md:pt-32">
-          <div className="mx-auto max-w-4xl text-center animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan animate-pulse" />
-              Trusted by 250k+ savvy consumers
-            </span>
-            <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.05] tracking-tight text-foreground md:text-7xl">
-              Precision Insights for{" "}
-              <span className="text-gradient italic">Health & Wealth.</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl">
-              Editorial buyer's guides, side-by-side comparisons, and verified offers
-              from the brands you already trust.
-            </p>
-
-            {/* Search bar */}
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-elegant)]"
-            >
-              <Search className="ml-3 h-5 w-5 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search verticals — health, insurance, home..."
-                className="flex-1 bg-transparent px-2 py-3 text-sm outline-none placeholder:text-muted-foreground"
-              />
-              <button
-                type="submit"
-                className="rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-              >
-                Search
-              </button>
-            </form>
-          </div>
+      {/* HERO STRIP */}
+      <section className="border-b border-border">
+        <div className="container mx-auto px-4 py-10 md:py-14">
+          <p className="upworthy-tag mb-5">The Daily Drop</p>
+          <h1 className="font-display text-4xl font-black leading-[0.95] tracking-tight text-foreground md:text-7xl">
+            Stories that stop<br />you mid&#8209;scroll.
+          </h1>
+          <p className="mt-5 max-w-2xl text-base text-muted-foreground md:text-lg">
+            Real people, sharp takes, and the deals worth knowing about. No fluff. No filler.
+          </p>
         </div>
       </section>
 
-      {/* BENTO BLOG GRID */}
-      <section id="verticals" className="container mx-auto px-4 py-20">
-        <div className="mb-12 flex items-end justify-between">
-          <div>
-            <p className="text-sm font-medium uppercase tracking-widest text-cyan">Latest articles</p>
-            <h2 className="mt-2 font-serif text-4xl font-bold md:text-5xl">Editorial buyer's guides.</h2>
-          </div>
+      {/* FEATURED HERO ARTICLE */}
+      {featured && (
+        <section className="border-b border-border">
+          <Link
+            to="/$slug"
+            params={{ slug: featured.slug }}
+            className="container mx-auto grid gap-6 px-4 py-12 md:grid-cols-12 md:gap-10 md:py-20"
+          >
+            {featured.hero_image_url && (
+              <div className="md:col-span-7">
+                <img
+                  src={featured.hero_image_url}
+                  alt={featured.headline}
+                  className="aspect-[4/3] w-full object-cover md:aspect-[5/4]"
+                />
+              </div>
+            )}
+            <div className="flex flex-col justify-center md:col-span-5">
+              <span className="upworthy-tag mb-4 self-start">{TRENDING_TAGS[0]} · {featured.category_name}</span>
+              <h2 className="font-display text-3xl font-black leading-[1.05] tracking-tight text-foreground md:text-5xl">
+                {featured.headline}
+              </h2>
+              {featured.subheadline && (
+                <p className="mt-4 text-base text-muted-foreground md:text-lg">{featured.subheadline}</p>
+              )}
+              <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {featured.author_name || "Moneyme Editorial"} · {featured.read_time || "6 min read"}
+              </p>
+            </div>
+          </Link>
+        </section>
+      )}
+
+      {/* VERTICAL FEED */}
+      <section className="container mx-auto max-w-3xl px-4 py-16 md:py-24">
+        <div className="mb-10 flex items-baseline justify-between border-b-2 border-foreground pb-3">
+          <h2 className="font-display text-2xl font-black uppercase tracking-tight md:text-3xl">More Stories</h2>
+          <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{rest.length} articles</span>
         </div>
 
-        <div className="grid auto-rows-[280px] grid-cols-1 gap-5 md:grid-cols-4">
-          {filtered.map((c, idx) => {
-            const meta = VERTICAL_META[c.slug] ?? {
-              icon: BadgeCheck,
-              size: idx === 0 ? "md:col-span-2 md:row-span-2" : "md:col-span-2",
-              tag: c.category_name,
-            };
-            const heroImg = c.hero_image_url ?? meta.image;
-            const isLarge = meta.size.includes("row-span-2");
-            const author = (c as any).author_name ?? "Moneyme Editorial";
-            const readTime = (c as any).read_time ?? "6 min read";
-
+        <div className="flex flex-col">
+          {rest.map((c, idx) => {
+            const tag = TRENDING_TAGS[(idx + 1) % TRENDING_TAGS.length];
             return (
               <Link
                 key={c.slug}
                 to="/$slug"
                 params={{ slug: c.slug }}
-                className={`group relative isolate overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-elegant)] ${meta.size}`}
+                className="group grid gap-5 border-b border-border py-8 first:pt-0 last:border-b-0 md:grid-cols-[1fr_240px] md:gap-8 md:py-10"
               >
-                {heroImg && (
-                  <>
-                    <img
-                      src={heroImg}
-                      alt={c.headline}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
-                  </>
-                )}
-                <div className="relative flex h-full flex-col justify-between p-6 text-white">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-white backdrop-blur">
+                <div className="flex flex-col">
+                  <div className="mb-3 flex items-center gap-3">
+                    <span className="upworthy-tag">{tag}</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                       {c.category_name}
                     </span>
-                    <ArrowUpRight className="h-5 w-5 text-white/80 transition-transform group-hover:rotate-45" />
                   </div>
-                  <div>
-                    <h3 className={`font-serif font-bold leading-tight ${isLarge ? "text-3xl md:text-4xl" : "text-2xl"}`}>
-                      {c.headline}
-                    </h3>
-                    {isLarge && c.subheadline && (
-                      <p className="mt-2 line-clamp-2 text-sm text-white/80">{c.subheadline}</p>
-                    )}
-                    <div className="mt-4 flex items-center gap-2 text-xs text-white/80">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 font-serif text-[10px] font-semibold">
-                        {author.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
-                      </div>
-                      <span className="font-medium text-white">{author}</span>
-                      <span className="text-white/50">·</span>
-                      <span>{readTime}</span>
-                    </div>
-                  </div>
+                  <h3 className="font-display text-2xl font-black leading-[1.1] tracking-tight text-foreground transition-colors group-hover:text-primary md:text-3xl">
+                    {c.headline}
+                  </h3>
+                  {c.subheadline && (
+                    <p className="mt-3 line-clamp-2 text-base text-muted-foreground">{c.subheadline}</p>
+                  )}
+                  <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {c.author_name || "Moneyme Editorial"} · {c.read_time || "6 min read"}
+                  </p>
                 </div>
+                {c.hero_image_url && (
+                  <div className="row-start-1 md:row-auto">
+                    <img
+                      src={c.hero_image_url}
+                      alt={c.headline}
+                      className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] md:aspect-square"
+                    />
+                  </div>
+                )}
               </Link>
             );
           })}
+          {rest.length === 0 && (
+            <p className="py-16 text-center text-muted-foreground">No more stories yet — check back soon.</p>
+          )}
         </div>
       </section>
-
-      {/* MARQUEE — pulled from campaigns.partner_logos */}
-      {(() => {
-        const allLogos = Array.from(
-          new Set(
-            (campaigns ?? []).flatMap((c) =>
-              Array.isArray(c.partner_logos) ? (c.partner_logos as string[]) : [],
-            ),
-          ),
-        );
-        if (allLogos.length === 0) return null;
-        return (
-          <section className="border-y border-border bg-secondary/40 py-10">
-            <p className="mb-6 text-center text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Featuring offers from category leaders
-            </p>
-            <div className="relative overflow-hidden">
-              <div className="flex w-max animate-marquee gap-16 px-8 grayscale opacity-60">
-                {[...allLogos, ...allLogos].map((b, i) => (
-                  <span key={i} className="font-serif text-2xl font-bold text-foreground whitespace-nowrap">
-                    {b}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </section>
-        );
-      })()}
 
       <SiteFooter />
     </div>
