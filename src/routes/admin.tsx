@@ -137,17 +137,24 @@ function AdminPage() {
         <section className="mb-12">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-semibold">Campaigns ({campaigns.length})</h2>
-            <Button onClick={() => setEditing({ __isNew: true, slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", meta_title: "", og_image_url: "", blog_content: "", author_name: "", read_time: "" })}>
+            <Button onClick={() => setEditing({ __isNew: true, slug: "", category_name: "", headline: "", subheadline: "", hero_image_url: "", primary_cta_link: "", partner_logos: [], comparison_rows: [], seo_description: "", meta_title: "", og_image_url: "", blog_content: "", author_name: "", read_time: "", display_order: (campaigns[0]?.display_order ?? 0) + 1 })}>
               + New article
             </Button>
           </div>
           <div className="grid gap-3">
-            {campaigns.map((c) => (
+            {[...campaigns]
+              .sort((a, b) => (b.display_order ?? 0) - (a.display_order ?? 0))
+              .map((c) => (
               <Card key={c.slug} className="flex items-center justify-between p-4">
-                <div>
-                  <div className="font-mono text-xs text-muted-foreground">/{c.slug}</div>
-                  <div className="font-semibold">{c.headline}</div>
-                  <div className="text-xs text-muted-foreground">{c.category_name}</div>
+                <div className="flex items-center gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted font-mono text-sm font-bold">
+                    {c.display_order ?? 0}
+                  </div>
+                  <div>
+                    <div className="font-mono text-xs text-muted-foreground">/{c.slug}</div>
+                    <div className="font-semibold">{c.headline}</div>
+                    <div className="text-xs text-muted-foreground">{c.category_name}</div>
+                  </div>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => setEditing(c)}>Edit</Button>
