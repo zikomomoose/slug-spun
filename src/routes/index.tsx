@@ -51,7 +51,8 @@ function Index() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("campaigns")
-        .select("slug, category_name, headline, subheadline, hero_image_url, partner_logos");
+        .select("slug, category_name, headline, subheadline, hero_image_url, partner_logos, author_name, read_time, published_date")
+        .order("published_date", { ascending: false, nullsFirst: false });
       if (error) throw error;
       return data ?? [];
     },
