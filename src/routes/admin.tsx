@@ -233,21 +233,42 @@ function AdminPage() {
                 </select>
               </label>
 
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-muted-foreground">Display order (higher = shown first on homepage)</span>
+                <Input
+                  type="number"
+                  value={editing.display_order ?? 0}
+                  onChange={(e) => setEditing({ ...editing, display_order: Number(e.target.value) || 0 })}
+                />
+              </label>
+
               {[
                 ["headline", "Headline"],
                 ["subheadline", "Deck / Subheadline"],
-                ["hero_image_url", "Featured image URL"],
                 ["author_name", "Author name"],
                 ["read_time", "Read time (e.g. 6 min read)"],
                 ["primary_cta_link", "Top recommendation affiliate link"],
                 ["meta_title", "SEO meta title"],
-                ["og_image_url", "OG image URL"],
               ].map(([k, label]) => (
                 <label key={k} className="flex flex-col gap-1 text-sm">
                   <span className="text-muted-foreground">{label}</span>
                   <Input value={editing[k] ?? ""} onChange={(e) => setEditing({ ...editing, [k]: e.target.value })} />
                 </label>
               ))}
+
+              <ImageUpload
+                label="Featured image"
+                value={editing.hero_image_url ?? ""}
+                password={password}
+                onChange={(url) => setEditing({ ...editing, hero_image_url: url })}
+              />
+              <ImageUpload
+                label="OG / social share image"
+                value={editing.og_image_url ?? ""}
+                password={password}
+                onChange={(url) => setEditing({ ...editing, og_image_url: url })}
+              />
+
               <label className="flex flex-col gap-1 text-sm">
                 <span className="text-muted-foreground">SEO description</span>
                 <Textarea value={editing.seo_description ?? ""} onChange={(e) => setEditing({ ...editing, seo_description: e.target.value })} />
