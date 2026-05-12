@@ -314,6 +314,31 @@ function AdminPage() {
             </div>
             <div className="mt-6 flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  try {
+                    const parseJsonField = (v: any, fallback: any) => {
+                      if (Array.isArray(v) || (v && typeof v === "object")) return v;
+                      if (typeof v === "string" && v.trim()) {
+                        try { return JSON.parse(v); } catch { return fallback; }
+                      }
+                      return fallback;
+                    };
+                    const snapshot = {
+                      ...editing,
+                      partner_logos: parseJsonField(editing.partner_logos, []),
+                      comparison_rows: parseJsonField(editing.comparison_rows, []),
+                    };
+                    localStorage.setItem("moneyme_admin_preview", JSON.stringify(snapshot));
+                    window.open("/admin/preview", "_blank", "noopener,noreferrer");
+                  } catch (e: any) {
+                    toast.error(e.message || "Could not open preview");
+                  }
+                }}
+              >
+                Preview
+              </Button>
               <Button onClick={() => save(editing)}>Save</Button>
             </div>
           </Card>
