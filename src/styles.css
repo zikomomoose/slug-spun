@@ -2,7 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
@@ -34,64 +34,64 @@
   --color-ring: var(--ring);
   --color-cyan: var(--cyan);
   --color-cyan-foreground: var(--cyan-foreground);
-  --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+  --font-serif: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.75rem;
-  /* Midnight Navy primary */
-  --background: oklch(0.985 0.005 240);
-  --foreground: oklch(0.18 0.05 260);
+  --radius: 0.5rem;
+  /* Upworthy: clean white + black + viral orange */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.13 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.05 260);
+  --card-foreground: oklch(0.13 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.05 260);
-  --primary: oklch(0.22 0.07 260);              /* #0A192F midnight navy */
-  --primary-foreground: oklch(0.985 0.005 240);
-  --secondary: oklch(0.96 0.01 240);
-  --secondary-foreground: oklch(0.22 0.07 260);
-  --muted: oklch(0.96 0.01 240);
-  --muted-foreground: oklch(0.5 0.03 260);
-  --accent: oklch(0.95 0.05 220);
-  --accent-foreground: oklch(0.22 0.07 260);
+  --popover-foreground: oklch(0.13 0 0);
+  --primary: oklch(0.68 0.22 38);              /* viral orange */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.13 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.4 0 0);
+  --accent: oklch(0.95 0.05 40);
+  --accent-foreground: oklch(0.13 0 0);
   --destructive: oklch(0.6 0.22 27);
-  --destructive-foreground: oklch(0.985 0.005 240);
-  --border: oklch(0.92 0.01 250);
-  --input: oklch(0.92 0.01 250);
-  --ring: oklch(0.7 0.15 220);
-  --cyan: oklch(0.78 0.16 220);                 /* electric cyan */
-  --cyan-foreground: oklch(0.18 0.05 260);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.68 0.22 38);
+  --cyan: oklch(0.68 0.22 38);                 /* aliased to orange so legacy refs stay on-brand */
+  --cyan-foreground: oklch(1 0 0);
 
-  --gradient-hero: radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in oklab, var(--cyan) 22%, transparent), transparent 70%),
-                   radial-gradient(ellipse 60% 50% at 80% 30%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%);
-  --gradient-card: linear-gradient(135deg, color-mix(in oklab, var(--primary) 96%, transparent), color-mix(in oklab, var(--primary) 80%, var(--cyan)));
-  --shadow-elegant: 0 20px 60px -20px color-mix(in oklab, var(--primary) 35%, transparent);
-  --shadow-glow: 0 0 60px color-mix(in oklab, var(--cyan) 30%, transparent);
+  --gradient-hero: none;
+  --gradient-card: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 70%, oklch(0.55 0.25 25)));
+  --shadow-elegant: 0 20px 60px -20px color-mix(in oklab, oklch(0.13 0 0) 18%, transparent);
+  --shadow-glow: 0 0 40px color-mix(in oklab, var(--primary) 40%, transparent);
 }
 
 .dark {
-  --background: oklch(0.18 0.05 260);
-  --foreground: oklch(0.985 0.005 240);
-  --card: oklch(0.22 0.06 260);
-  --card-foreground: oklch(0.985 0.005 240);
-  --popover: oklch(0.22 0.06 260);
-  --popover-foreground: oklch(0.985 0.005 240);
-  --primary: oklch(0.78 0.16 220);
-  --primary-foreground: oklch(0.18 0.05 260);
-  --secondary: oklch(0.28 0.05 260);
-  --secondary-foreground: oklch(0.985 0.005 240);
-  --muted: oklch(0.28 0.05 260);
-  --muted-foreground: oklch(0.7 0.04 250);
-  --accent: oklch(0.3 0.06 230);
-  --accent-foreground: oklch(0.985 0.005 240);
+  --background: oklch(0.13 0 0);
+  --foreground: oklch(0.98 0 0);
+  --card: oklch(0.18 0 0);
+  --card-foreground: oklch(0.98 0 0);
+  --popover: oklch(0.18 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.72 0.22 38);
+  --primary-foreground: oklch(0.13 0 0);
+  --secondary: oklch(0.22 0 0);
+  --secondary-foreground: oklch(0.98 0 0);
+  --muted: oklch(0.22 0 0);
+  --muted-foreground: oklch(0.7 0 0);
+  --accent: oklch(0.25 0.05 40);
+  --accent-foreground: oklch(0.98 0 0);
   --destructive: oklch(0.7 0.19 22);
-  --destructive-foreground: oklch(0.985 0.005 240);
-  --border: oklch(1 0 0 / 10%);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.78 0.16 220);
-  --cyan: oklch(0.78 0.16 220);
-  --cyan-foreground: oklch(0.18 0.05 260);
+  --ring: oklch(0.72 0.22 38);
+  --cyan: oklch(0.72 0.22 38);
+  --cyan-foreground: oklch(0.13 0 0);
 }
 
 @layer base {
@@ -102,27 +102,34 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, .font-serif { font-family: var(--font-serif); letter-spacing: -0.02em; }
+  h1, h2, h3, h4, .font-serif, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    font-weight: 800;
+  }
 }
 
 @layer utilities {
-  .bg-hero-gradient { background-image: var(--gradient-hero); }
   .glass {
-    background: color-mix(in oklab, var(--card) 70%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
-  }
-  .glass-dark {
-    background: color-mix(in oklab, var(--primary) 85%, transparent);
-    backdrop-filter: blur(16px);
-    border: 1px solid color-mix(in oklab, var(--cyan) 20%, transparent);
+    background: color-mix(in oklab, var(--card) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-border);
   }
   .text-gradient {
-    background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 50%, var(--cyan)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--primary);
+  }
+  .upworthy-tag {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.7rem;
+    line-height: 1;
   }
 }
 
@@ -138,56 +145,104 @@
 }
 .animate-fade-up { animation: fade-up 0.7s ease-out both; }
 
-/* Editorial article body — Medium / The Verge style */
+/* === Upworthy-style article body === */
 .prose-editorial {
-  font-family: var(--font-serif);
-  font-size: 1.18rem;
-  line-height: 1.75;
+  font-family: 'Georgia', 'Charter', ui-serif, serif;
+  font-size: 1.2rem;
+  line-height: 1.7;
   color: var(--color-foreground);
+  max-width: 700px;
+  margin-inline: auto;
 }
-.prose-editorial > * + * { margin-top: 1.25em; }
+@media (min-width: 768px) {
+  .prose-editorial { font-size: 1.25rem; }
+}
+.prose-editorial > * + * { margin-top: 1.4em; }
 .prose-editorial h2 {
-  font-family: var(--font-serif);
-  font-size: 1.85rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-top: 2.2em;
-  margin-bottom: 0.6em;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  margin-top: 2em;
+  margin-bottom: 0.4em;
+  line-height: 1.15;
 }
 .prose-editorial h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.4rem;
-  font-weight: 700;
-  margin-top: 1.8em;
-  margin-bottom: 0.4em;
+  font-weight: 800;
+  margin-top: 1.6em;
+  margin-bottom: 0.3em;
 }
-.prose-editorial p { color: color-mix(in oklab, var(--color-foreground) 88%, transparent); }
+.prose-editorial p { color: var(--color-foreground); }
 .prose-editorial a {
-  color: var(--cyan);
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  font-weight: 500;
+  text-decoration-thickness: 2px;
+  font-weight: 600;
 }
-.prose-editorial a:hover { text-decoration-thickness: 2px; }
-.prose-editorial strong { color: var(--color-foreground); font-weight: 700; }
+.prose-editorial strong { font-weight: 700; }
 .prose-editorial em { font-style: italic; }
 .prose-editorial ul, .prose-editorial ol {
   padding-left: 1.4em;
   list-style: disc;
 }
 .prose-editorial ol { list-style: decimal; }
-.prose-editorial li { margin-top: 0.5em; }
-.prose-editorial blockquote {
-  border-left: 4px solid var(--cyan);
-  padding: 0.2em 0 0.2em 1.2em;
-  font-style: italic;
-  color: color-mix(in oklab, var(--color-foreground) 75%, transparent);
-  font-size: 1.3rem;
-  line-height: 1.5;
+.prose-editorial li { margin-top: 0.4em; }
+
+/* Pull quote — large, bold, accented */
+.prose-editorial blockquote,
+.prose-editorial .pullquote {
+  border: none;
+  border-top: 4px solid var(--primary);
+  border-bottom: 4px solid var(--primary);
+  padding: 1.2em 0;
+  margin: 2.5em 0;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 1.7rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-foreground);
+  text-align: left;
 }
+@media (min-width: 768px) {
+  .prose-editorial blockquote,
+  .prose-editorial .pullquote { font-size: 2rem; }
+}
+
 .prose-editorial img {
-  border-radius: 0.75rem;
+  border-radius: 0.25rem;
   margin: 1.6em 0;
+  width: 100%;
+}
+
+/* Embedded Upworthy CTA button.
+   Authors use: <a class="upworthy-cta" href="...">See Why This Is Trending</a>
+   Or wrap in <p class="upworthy-cta-wrap">...</p> for centering. */
+.prose-editorial a.upworthy-cta,
+.prose-editorial .upworthy-cta a {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: var(--primary);
+  color: var(--primary-foreground) !important;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 1.1rem 1.5rem;
+  margin: 2em 0;
+  border: 3px solid var(--color-foreground);
+  box-shadow: 6px 6px 0 0 var(--color-foreground);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.prose-editorial a.upworthy-cta:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 0 var(--color-foreground);
+  text-decoration: none;
 }
