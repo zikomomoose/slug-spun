@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CATEGORY_OPTIONS } from "@/lib/categories";
+import { ImageUpload } from "@/components/admin/ImageUpload";
 import {
   adminLogin,
   adminListData,
