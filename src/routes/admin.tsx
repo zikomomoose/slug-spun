@@ -330,7 +330,7 @@ function AdminPage() {
                       partner_logos: parseJsonField(editing.partner_logos, []),
                       comparison_rows: parseJsonField(editing.comparison_rows, []),
                     };
-                    sessionStorage.setItem("moneyme_admin_preview", JSON.stringify(snapshot));
+                    localStorage.setItem("moneyme_admin_preview", JSON.stringify(snapshot));
                     window.open("/admin/preview", "_blank", "noopener,noreferrer");
                   } catch (e: any) {
                     toast.error(e.message || "Could not open preview");

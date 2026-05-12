@@ -22,7 +22,7 @@ function PreviewPage() {
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem(PREVIEW_STORAGE_KEY);
+      const raw = localStorage.getItem(PREVIEW_STORAGE_KEY);
       if (raw) setData(JSON.parse(raw));
     } catch {}
     const handler = (e: StorageEvent) => {
