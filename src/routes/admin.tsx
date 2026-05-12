@@ -245,13 +245,19 @@ function AdminPage() {
                 <Textarea value={editing.seo_description ?? ""} onChange={(e) => setEditing({ ...editing, seo_description: e.target.value })} />
               </label>
               <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground">Article body (HTML — supports &lt;h2&gt;, &lt;p&gt;, &lt;a&gt;, &lt;strong&gt;, etc.)</span>
+                <span className="text-muted-foreground">Article body (HTML)</span>
                 <Textarea
                   rows={14}
                   className="font-mono text-xs"
                   value={editing.blog_content ?? ""}
                   onChange={(e) => setEditing({ ...editing, blog_content: e.target.value })}
                 />
+                <div className="mt-1 rounded-md bg-secondary/50 p-3 text-[11px] leading-relaxed text-muted-foreground">
+                  <div className="mb-1 font-bold uppercase tracking-wider text-foreground">Viral building blocks</div>
+                  <div>• Headings: <code>&lt;h2&gt;</code>, <code>&lt;h3&gt;</code> · Body: <code>&lt;p&gt;</code>, <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code></div>
+                  <div>• <b>Pull quote:</b> <code>&lt;blockquote&gt;Your bold callout.&lt;/blockquote&gt;</code></div>
+                  <div>• <b>Mid-story CTA button:</b> <code>&lt;a class="upworthy-cta" href="https://..."&gt;See Why This Is Trending Now&lt;/a&gt;</code></div>
+                </div>
               </label>
 
               <div className="rounded-lg border border-dashed border-border p-3">

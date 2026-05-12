@@ -87,8 +87,10 @@ Return ONLY valid JSON (no markdown fences) matching exactly:
 
 Rules:
 - "blog_content" must be 700-1000 words of clean semantic HTML using <h2>, <h3>, <p>, <ul>, <li>, <strong>, <em>, and <blockquote>. Do NOT include <html>, <body>, <head>, <script>, or inline styles. No markdown.
-- Open with a strong editorial hook paragraph, then 3-5 H2 sections covering: what to look for, top picks (mention 2-3 of the partner brands inline as <strong>brand names</strong>), pricing, and a final verdict.
-- Tone: confident, expert, conversational — like a senior editor.
+- Open with a punchy, curiosity-gap hook paragraph (Upworthy voice — emotional, human, conversational), then 3-5 H2 sections covering: the human angle, what to look for, top picks (mention 2-3 of the partner brands inline as <strong>brand names</strong>), pricing reality, and the verdict.
+- Include AT LEAST ONE <blockquote> in the body as a bold pull-quote that captures the article's most shareable line.
+- Include EXACTLY ONE mid-story CTA button placed roughly halfway through, formatted as: <a class="upworthy-cta" href="#cta">See Why This Is Trending Now</a> (or a similarly viral copy variant like "Join 250k Others Who Saved"). The href "#cta" is a placeholder the site replaces with the affiliate link.
+- Tone: viral editorial, human-first, slightly emotional. Avoid corporate jargon.
 - "comparison_rows": exactly 5 rows. Use realistic, well-known brand names appropriate to the category. Vary prices and ratings between 4.3 and 4.9.
 - "partner_logos": exactly 6 brand names, overlapping with the comparison_rows brands.
 - "read_time" between "5 min read" and "9 min read".`;
