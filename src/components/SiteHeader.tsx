@@ -9,11 +9,11 @@ export function SiteHeader() {
           <Logo className="text-2xl md:text-3xl" />
         </Link>
         <nav className="hidden items-center gap-6 text-xs font-bold uppercase tracking-widest md:flex">
-          <Link to="/$slug" params={{ slug: "trending" as any }} className="text-foreground transition-colors hover:text-primary">Trending</Link>
           <Link to="/$slug" params={{ slug: "health" }} className="text-foreground transition-colors hover:text-primary">Health</Link>
           <Link to="/$slug" params={{ slug: "finance" }} className="text-foreground transition-colors hover:text-primary">Finance</Link>
           <Link to="/$slug" params={{ slug: "travel" }} className="text-foreground transition-colors hover:text-primary">Travel</Link>
           <Link to="/$slug" params={{ slug: "tech" }} className="text-foreground transition-colors hover:text-primary">Tech</Link>
+          <Link to="/$slug" params={{ slug: "insurance" }} className="text-foreground transition-colors hover:text-primary">Insurance</Link>
         </nav>
         <Link
           to="/"
