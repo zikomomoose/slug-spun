@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Search, Heart, Home, Shield, ShoppingBag, BadgeCheck, ArrowUpRight } from "lucide-react";
+import { Search, BadgeCheck, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
@@ -22,26 +22,14 @@ export const Route = createFileRoute("/")({
 
 const VERTICAL_META: Record<string, { icon: any; image?: string; size: string; tag?: string }> = {
   health: {
-    icon: Heart,
+    icon: BadgeCheck,
     image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=1400&q=80",
     size: "md:col-span-2 md:row-span-2",
     tag: "Wellness",
   },
-  insurance: {
-    icon: Shield,
-    size: "md:col-span-2",
-    tag: "Verified",
-  },
-  home: {
-    icon: Home,
-    size: "md:col-span-2",
-    tag: "Verified",
-  },
-  shopping: {
-    icon: ShoppingBag,
-    size: "md:col-span-2",
-    tag: "Top Savings",
-  },
+  insurance: { icon: BadgeCheck, size: "md:col-span-2", tag: "Verified" },
+  home: { icon: BadgeCheck, size: "md:col-span-2", tag: "Verified" },
+  shopping: { icon: BadgeCheck, size: "md:col-span-2", tag: "Top Savings" },
 };
 
 function Index() {
