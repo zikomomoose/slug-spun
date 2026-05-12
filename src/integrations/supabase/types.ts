@@ -21,6 +21,7 @@ export type Database = {
           category_name: string
           comparison_rows: Json
           created_at: string
+          display_order: number
           headline: string
           hero_image_url: string | null
           lead_cta_label: string | null
@@ -43,6 +44,7 @@ export type Database = {
           category_name: string
           comparison_rows?: Json
           created_at?: string
+          display_order?: number
           headline: string
           hero_image_url?: string | null
           lead_cta_label?: string | null
@@ -65,6 +67,7 @@ export type Database = {
           category_name?: string
           comparison_rows?: Json
           created_at?: string
+          display_order?: number
           headline?: string
           hero_image_url?: string | null
           lead_cta_label?: string | null
