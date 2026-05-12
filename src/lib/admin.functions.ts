@@ -60,6 +60,21 @@ export const adminDeleteCampaign = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const adminUploadImage = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string; filename: string; contentType: string; dataBase64: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const ext = (data.filename.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const buf = Buffer.from(data.dataBase64, "base64");
+    const { error } = await supabaseAdmin.storage
+      .from("campaign-images")
+      .upload(path, buf, { contentType: data.contentType, upsert: false });
+    if (error) throw error;
+    const { data: pub } = supabaseAdmin.storage.from("campaign-images").getPublicUrl(path);
+    return { url: pub.publicUrl };
+  });
+
 export const adminGenerateCampaignContent = createServerFn({ method: "POST" })
   .inputValidator((d: { password: string; slug: string; category_name: string; headline: string }) => d)
   .handler(async ({ data }) => {
