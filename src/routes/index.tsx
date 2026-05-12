@@ -25,6 +25,7 @@ function Index() {
       const { data, error } = await supabase
         .from("campaigns")
         .select("slug, category_name, headline, subheadline, hero_image_url, author_name, read_time, published_date")
+        .order("display_order", { ascending: false })
         .order("published_date", { ascending: false, nullsFirst: false });
       if (error) throw error;
       return data ?? [];
