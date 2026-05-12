@@ -230,7 +230,14 @@ function CampaignPage() {
       {/* ARTICLE BODY */}
       <div className="px-4 py-12 md:py-16">
         {blogHtml ? (
-          <div className="prose-editorial" dangerouslySetInnerHTML={{ __html: blogHtml }} />
+          <div
+            className="prose-editorial"
+            dangerouslySetInnerHTML={{
+              __html: data.primary_cta_link
+                ? blogHtml.replaceAll('href="#cta"', `href="${data.primary_cta_link}" target="_blank" rel="noopener noreferrer sponsored"`)
+                : blogHtml,
+            }}
+          />
         ) : (
           <div className="prose-editorial"><p className="text-muted-foreground">No article content yet.</p></div>
         )}
