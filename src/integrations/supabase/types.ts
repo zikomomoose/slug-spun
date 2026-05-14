@@ -14,6 +14,77 @@ export type Database = {
   }
   public: {
     Tables: {
+      articles: {
+        Row: {
+          article_slug: string
+          author_name: string | null
+          blog_content: string | null
+          category_slug: string
+          created_at: string
+          cta_button_label: string | null
+          display_order: number
+          headline: string
+          hero_image_url: string | null
+          id: string
+          meta_title: string | null
+          og_image_url: string | null
+          primary_cta_link: string | null
+          published_date: string | null
+          read_time: string | null
+          seo_description: string | null
+          subheadline: string | null
+          updated_at: string
+        }
+        Insert: {
+          article_slug: string
+          author_name?: string | null
+          blog_content?: string | null
+          category_slug: string
+          created_at?: string
+          cta_button_label?: string | null
+          display_order?: number
+          headline: string
+          hero_image_url?: string | null
+          id?: string
+          meta_title?: string | null
+          og_image_url?: string | null
+          primary_cta_link?: string | null
+          published_date?: string | null
+          read_time?: string | null
+          seo_description?: string | null
+          subheadline?: string | null
+          updated_at?: string
+        }
+        Update: {
+          article_slug?: string
+          author_name?: string | null
+          blog_content?: string | null
+          category_slug?: string
+          created_at?: string
+          cta_button_label?: string | null
+          display_order?: number
+          headline?: string
+          hero_image_url?: string | null
+          id?: string
+          meta_title?: string | null
+          og_image_url?: string | null
+          primary_cta_link?: string | null
+          published_date?: string | null
+          read_time?: string | null
+          seo_description?: string | null
+          subheadline?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articles_category_slug_fkey"
+            columns: ["category_slug"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       campaigns: {
         Row: {
           author_name: string | null
@@ -21,6 +92,7 @@ export type Database = {
           category_name: string
           comparison_rows: Json
           created_at: string
+          cta_button_label: string | null
           display_order: number
           headline: string
           hero_image_url: string | null
@@ -44,6 +116,7 @@ export type Database = {
           category_name: string
           comparison_rows?: Json
           created_at?: string
+          cta_button_label?: string | null
           display_order?: number
           headline: string
           hero_image_url?: string | null
@@ -67,6 +140,7 @@ export type Database = {
           category_name?: string
           comparison_rows?: Json
           created_at?: string
+          cta_button_label?: string | null
           display_order?: number
           headline?: string
           hero_image_url?: string | null
