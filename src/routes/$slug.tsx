@@ -67,11 +67,22 @@ export const Route = createFileRoute("/$slug")({
 
 const TRENDING_TAGS = ["TRENDING", "VIRAL", "MUST READ", "EDITOR'S PICK", "BREAKING"] as const;
 
+type ArticleRow = {
+  id: string;
+  article_slug: string;
+  headline: string;
+  subheadline: string | null;
+  hero_image_url: string | null;
+  author_name: string | null;
+  read_time: string | null;
+};
+
 function CategoryHubPage() {
   const { slug } = Route.useParams();
   const { category, articles } = Route.useLoaderData();
-  const featured = articles[0];
-  const rest = articles.slice(1);
+  const list = (articles ?? []) as unknown as ArticleRow[];
+  const featured = list[0];
+  const rest = list.slice(1);
 
   return (
     <div className="min-h-screen bg-background">
