@@ -18,13 +18,15 @@ export const adminListData = createServerFn({ method: "POST" })
   .inputValidator((d: { password: string }) => d)
   .handler(async ({ data }) => {
     checkPassword(data.password);
-    const [campaigns, leads] = await Promise.all([
+    const [campaigns, articles, leads] = await Promise.all([
       supabaseAdmin.from("campaigns").select("*").order("slug"),
+      supabaseAdmin.from("articles").select("*").order("display_order", { ascending: false }),
       supabaseAdmin.from("leads").select("*").order("created_at", { ascending: false }).limit(200),
     ]);
     if (campaigns.error) throw campaigns.error;
+    if (articles.error) throw articles.error;
     if (leads.error) throw leads.error;
-    return { campaigns: campaigns.data, leads: leads.data };
+    return { campaigns: campaigns.data, articles: articles.data, leads: leads.data };
   });
 
 export const adminUpsertCampaign = createServerFn({ method: "POST" })
@@ -40,7 +42,7 @@ export const adminUpsertCampaign = createServerFn({ method: "POST" })
         .select("slug")
         .eq("slug", c.slug)
         .maybeSingle();
-      if (existing) throw new Error(`A campaign with slug "${c.slug}" already exists`);
+      if (existing) throw new Error(`A category with slug "${c.slug}" already exists`);
       const { error } = await supabaseAdmin.from("campaigns").insert(c as any);
       if (error) throw error;
     } else {
@@ -56,6 +58,45 @@ export const adminDeleteCampaign = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     checkPassword(data.password);
     const { error } = await supabaseAdmin.from("campaigns").delete().eq("slug", data.slug);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminUpsertArticle = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string; article: Record<string, any>; isNew?: boolean }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const a = data.article;
+    if (!a.category_slug) throw new Error("Category is required");
+    if (!a.article_slug) throw new Error("Article slug is required");
+    if (!a.headline) throw new Error("Headline is required");
+    if (!/^[a-z0-9-]+$/i.test(a.article_slug)) throw new Error("Article slug must be letters/numbers/hyphens only");
+
+    if (data.isNew) {
+      const { data: existing } = await supabaseAdmin
+        .from("articles")
+        .select("id")
+        .eq("category_slug", a.category_slug)
+        .eq("article_slug", a.article_slug)
+        .maybeSingle();
+      if (existing) throw new Error(`An article with slug "${a.article_slug}" already exists in this category`);
+      const { id, ...insertData } = a;
+      const { error } = await supabaseAdmin.from("articles").insert(insertData as any);
+      if (error) throw error;
+    } else {
+      if (!a.id) throw new Error("Missing article id");
+      const { id, ...rest } = a;
+      const { error } = await supabaseAdmin.from("articles").update(rest as any).eq("id", id);
+      if (error) throw error;
+    }
+    return { ok: true };
+  });
+
+export const adminDeleteArticle = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string; id: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const { error } = await supabaseAdmin.from("articles").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });
@@ -104,8 +145,7 @@ Rules:
 - "blog_content" must be 700-1000 words of clean semantic HTML using <h2>, <h3>, <p>, <ul>, <li>, <strong>, <em>, and <blockquote>. Do NOT include <html>, <body>, <head>, <script>, or inline styles. No markdown.
 - Open with a punchy, curiosity-gap hook paragraph (Upworthy voice — emotional, human, conversational), then 3-5 H2 sections covering: the human angle, what to look for, top picks (mention 2-3 of the partner brands inline as <strong>brand names</strong>), pricing reality, and the verdict.
 - Include AT LEAST ONE <blockquote> in the body as a bold pull-quote that captures the article's most shareable line.
-- Include EXACTLY ONE mid-story CTA button placed roughly halfway through, formatted as: <a class="upworthy-cta" href="#cta">See Why This Is Trending Now</a> (or a similarly viral copy variant like "Join 250k Others Who Saved"). The href "#cta" is a placeholder the site replaces with the affiliate link.
-- Tone: viral editorial, human-first, slightly emotional. Avoid corporate jargon.
+- Tone: viral editorial, human-first, slightly emotional. Avoid corporate jargon. Do NOT include any CTA buttons or links — the site renders the CTA automatically.
 - "comparison_rows": exactly 5 rows. Use realistic, well-known brand names appropriate to the category. Vary prices and ratings between 4.3 and 4.9.
 - "partner_logos": exactly 6 brand names, overlapping with the comparison_rows brands.
 - "read_time" between "5 min read" and "9 min read".`;

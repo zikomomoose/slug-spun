@@ -19,29 +19,27 @@ export const Route = createFileRoute("/rss.xml")({
     handlers: {
       GET: async () => {
         const { data, error } = await supabaseAdmin
-          .from("campaigns")
-          .select("slug, headline, subheadline, seo_description, author_name, published_date, updated_at, hero_image_url")
+          .from("articles")
+          .select("category_slug, article_slug, headline, subheadline, seo_description, author_name, published_date, updated_at, hero_image_url")
           .order("published_date", { ascending: false })
           .limit(50);
 
-        if (error) {
-          return new Response(`Error: ${error.message}`, { status: 500 });
-        }
+        if (error) return new Response(`Error: ${error.message}`, { status: 500 });
 
         const items = (data ?? [])
-          .filter((c) => c.slug && !/[^a-z0-9-]/i.test(c.slug))
-          .map((c) => {
-            const link = `${SITE_URL}/${c.slug}`;
-            const date = new Date(c.published_date || c.updated_at || Date.now()).toUTCString();
-            const desc = c.seo_description || c.subheadline || "";
+          .filter((a) => a.category_slug && a.article_slug && !/[^a-z0-9-]/i.test(a.category_slug) && !/[^a-z0-9-]/i.test(a.article_slug))
+          .map((a) => {
+            const link = `${SITE_URL}/${a.category_slug}/${a.article_slug}`;
+            const date = new Date(a.published_date || a.updated_at || Date.now()).toUTCString();
+            const desc = a.seo_description || a.subheadline || "";
             return `    <item>
-      <title>${escapeXml(c.headline || c.slug)}</title>
+      <title>${escapeXml(a.headline || a.article_slug)}</title>
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${date}</pubDate>
-      ${c.author_name ? `<dc:creator>${escapeXml(c.author_name)}</dc:creator>` : ""}
+      ${a.author_name ? `<dc:creator>${escapeXml(a.author_name)}</dc:creator>` : ""}
       <description>${escapeXml(desc)}</description>
-      ${c.hero_image_url ? `<enclosure url="${escapeXml(c.hero_image_url)}" type="image/jpeg" />` : ""}
+      ${a.hero_image_url ? `<enclosure url="${escapeXml(a.hero_image_url)}" type="image/jpeg" />` : ""}
     </item>`;
           })
           .join("\n");
@@ -59,10 +57,7 @@ ${items}
 </rss>`;
 
         return new Response(xml, {
-          headers: {
-            "Content-Type": "application/rss+xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
-          },
+          headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
         });
       },
     },

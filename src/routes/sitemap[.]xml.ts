@@ -7,37 +7,35 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const { data, error } = await supabaseAdmin
-          .from("campaigns")
-          .select("slug, updated_at, published_date")
-          .order("published_date", { ascending: false });
-
-        if (error) {
-          return new Response(`Error: ${error.message}`, { status: 500 });
-        }
+        const [{ data: cats, error: cErr }, { data: arts, error: aErr }] = await Promise.all([
+          supabaseAdmin.from("campaigns").select("slug, updated_at"),
+          supabaseAdmin.from("articles").select("category_slug, article_slug, updated_at, published_date"),
+        ]);
+        if (cErr) return new Response(`Error: ${cErr.message}`, { status: 500 });
+        if (aErr) return new Response(`Error: ${aErr.message}`, { status: 500 });
 
         const urls: string[] = [
           `<url><loc>${SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`,
         ];
 
-        for (const c of data ?? []) {
+        for (const c of cats ?? []) {
           if (!c.slug || /[^a-z0-9-]/i.test(c.slug)) continue;
-          const lastmod = (c.updated_at || c.published_date || new Date().toISOString()).slice(0, 10);
-          urls.push(
-            `<url><loc>${SITE_URL}/${c.slug}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
-          );
+          const lastmod = (c.updated_at || new Date().toISOString()).slice(0, 10);
+          urls.push(`<url><loc>${SITE_URL}/${c.slug}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
+        }
+        for (const a of arts ?? []) {
+          if (!a.category_slug || !a.article_slug) continue;
+          if (/[^a-z0-9-]/i.test(a.category_slug) || /[^a-z0-9-]/i.test(a.article_slug)) continue;
+          const lastmod = (a.updated_at || a.published_date || new Date().toISOString()).slice(0, 10);
+          urls.push(`<url><loc>${SITE_URL}/${a.category_slug}/${a.article_slug}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`);
         }
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join("\n")}
 </urlset>`;
-
         return new Response(xml, {
-          headers: {
-            "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
-          },
+          headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
         });
       },
     },
