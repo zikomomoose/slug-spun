@@ -1,47 +1,43 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Check, ArrowRight, Calendar, Clock, Facebook, Twitter, MessageCircle, Link2 } from "lucide-react";
-import { toast } from "sonner";
 
-type ComparisonRow = {
-  provider: string;
-  price?: string;
-  best_for?: string;
-  rating?: string;
-};
-
-async function fetchCampaign(slug: string) {
-  const { data, error } = await supabase
-    .from("campaigns")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
+async function fetchCategoryAndArticles(slug: string) {
+  const [{ data: category, error: cErr }, { data: articles, error: aErr }] = await Promise.all([
+    supabase.from("campaigns").select("*").eq("slug", slug).maybeSingle(),
+    supabase
+      .from("articles")
+      .select("id, article_slug, headline, subheadline, hero_image_url, author_name, read_time, published_date, display_order")
+      .eq("category_slug", slug)
+      .order("display_order", { ascending: false })
+      .order("published_date", { ascending: false, nullsFirst: false }),
+  ]);
+  if (cErr) throw cErr;
+  if (aErr) throw aErr;
+  return { category, articles: articles ?? [] };
 }
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
-    const campaign = await fetchCampaign(params.slug);
-    if (!campaign) throw notFound();
-    return { campaign };
+    const data = await fetchCategoryAndArticles(params.slug);
+    if (!data.category) throw notFound();
+    return data;
   },
-  head: ({ loaderData }) => {
-    const c = loaderData?.campaign;
+  head: ({ loaderData, params }) => {
+    const c = loaderData?.category;
     if (!c) return { meta: [] };
     const title = c.meta_title || `${c.headline} — Moneyme`;
     const description = c.seo_description || c.subheadline || "";
     const image = c.og_image_url || c.hero_image_url || undefined;
+    const url = `https://moneyme.ink/${params.slug}`;
     const meta: Array<Record<string, string>> = [
       { title },
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      { property: "og:type", content: "article" },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: url },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
@@ -50,274 +46,138 @@ export const Route = createFileRoute("/$slug")({
       meta.push({ property: "og:image", content: image });
       meta.push({ name: "twitter:image", content: image });
     }
-    return { meta };
+    return { meta, links: [{ rel: "canonical", href: url }] };
   },
-  component: CampaignPage,
-  notFoundComponent: NotFoundPage,
-  errorComponent: ({ error }) => (
-    <div className="p-8 text-center text-destructive">{error.message}</div>
-  ),
-});
-
-function NotFoundPage() {
-  return (
+  component: CategoryHubPage,
+  notFoundComponent: () => (
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
         <p className="upworthy-tag">404</p>
-        <h1 className="mt-4 font-display text-5xl font-black md:text-7xl">Story not found.</h1>
-        <p className="mt-4 max-w-md text-muted-foreground">
-          This article may have moved or been retired. Head back to the feed for the latest.
-        </p>
+        <h1 className="mt-4 font-display text-5xl font-black md:text-7xl">Category not found.</h1>
         <Link to="/" className="mt-8 inline-flex items-center gap-2 bg-primary px-6 py-3 text-sm font-extrabold uppercase tracking-wider text-primary-foreground transition-all hover:opacity-90">
           Back to home
         </Link>
       </div>
       <SiteFooter />
     </div>
-  );
-}
+  ),
+  errorComponent: ({ error }) => <div className="p-8 text-center text-destructive">{error.message}</div>,
+});
 
-function ShareBar({ url, title }: { url: string; title: string }) {
-  const enc = encodeURIComponent;
-  const links = [
-    { label: "WhatsApp", icon: MessageCircle, href: `https://wa.me/?text=${enc(title + " " + url)}` },
-    { label: "Facebook", icon: Facebook, href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
-    { label: "X", icon: Twitter, href: `https://twitter.com/intent/tweet?text=${enc(title)}&url=${enc(url)}` },
-  ];
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(url); toast.success("Link copied"); } catch { toast.error("Copy failed"); }
-  };
-  return (
-    <>
-      {/* Desktop: vertical sticky rail */}
-      <aside className="pointer-events-none fixed left-4 top-1/2 z-30 hidden -translate-y-1/2 lg:block">
-        <div className="pointer-events-auto flex flex-col gap-2 border-2 border-foreground bg-background p-2 shadow-[4px_4px_0_0_var(--color-foreground)]">
-          <p className="px-1 pb-1 text-[9px] font-extrabold uppercase tracking-widest text-muted-foreground">Share</p>
-          {links.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Share on ${l.label}`}
-              className="flex h-10 w-10 items-center justify-center bg-foreground text-background transition-colors hover:bg-primary"
-            >
-              <l.icon className="h-5 w-5" />
-            </a>
-          ))}
-          <button
-            type="button"
-            onClick={copy}
-            aria-label="Copy link"
-            className="flex h-10 w-10 items-center justify-center bg-secondary text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-          >
-            <Link2 className="h-5 w-5" />
-          </button>
-        </div>
-      </aside>
-      {/* Mobile: horizontal sticky bar */}
-      <div className="sticky top-16 z-30 border-y border-border bg-background lg:hidden">
-        <div className="container mx-auto flex max-w-3xl items-center gap-2 px-4 py-2">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">Share</span>
-          <div className="flex flex-1 items-center justify-end gap-2">
-            {links.map((l) => (
-              <a
-                key={l.label}
-                href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Share on ${l.label}`}
-                className="flex h-9 w-9 items-center justify-center bg-foreground text-background transition-colors hover:bg-primary"
-              >
-                <l.icon className="h-4 w-4" />
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={copy}
-              aria-label="Copy link"
-              className="flex h-9 w-9 items-center justify-center bg-secondary text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-            >
-              <Link2 className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-}
+const TRENDING_TAGS = ["TRENDING", "VIRAL", "MUST READ", "EDITOR'S PICK", "BREAKING"] as const;
 
-function CampaignPage() {
+function CategoryHubPage() {
   const { slug } = Route.useParams();
-  const initial = Route.useLoaderData().campaign;
-  const { data } = useQuery({
-    queryKey: ["campaign", slug],
-    queryFn: () => fetchCampaign(slug),
-    initialData: initial,
-  });
-  const [shareUrl, setShareUrl] = useState("");
-  useEffect(() => { if (typeof window !== "undefined") setShareUrl(window.location.href); }, [slug]);
-
-  if (!data) return null;
-
-  const rows = Array.isArray(data.comparison_rows) ? (data.comparison_rows as unknown as ComparisonRow[]) : [];
-  const author = (data as any).author_name || "Moneyme Editorial";
-  const readTime = (data as any).read_time || "6 min read";
-  const published = (data as any).published_date || data.created_at;
-  const blogHtml = (data as any).blog_content as string | null;
-
-  const publishedFmt = published
-    ? new Date(published).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
-    : "";
-
-  const topPick = rows[0];
-  const ctaCopy = topPick?.provider
-    ? `See Why ${topPick.provider} Is Trending Now`
-    : "Join 250k Others Who Saved";
+  const { category, articles } = Route.useLoaderData();
+  const featured = articles[0];
+  const rest = articles.slice(1);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background">
       <SiteHeader />
-      <ShareBar url={shareUrl} title={data.headline} />
 
-      {/* CURIOSITY-GAP HERO */}
-      <article className="container mx-auto max-w-3xl px-4 pt-10 md:pt-16">
-        <Link
-          to="/"
-          className="upworthy-tag"
-        >
-          {data.category_name}
-        </Link>
-        <h1 className="mt-5 font-display text-4xl font-black leading-[0.98] tracking-tight text-foreground md:text-6xl lg:text-7xl">
-          {data.headline}
-        </h1>
-        {data.subheadline && (
-          <p className="mt-5 text-lg leading-relaxed text-muted-foreground md:text-xl">
-            {data.subheadline}
-          </p>
-        )}
-
-        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-[10px] font-extrabold text-background">
-              {author.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
-            </div>
-            <span className="text-foreground">By {author}</span>
-          </div>
-          {publishedFmt && (
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5" /> {publishedFmt}
-            </span>
+      {/* CATEGORY HERO */}
+      <section className="border-b border-border">
+        <div className="container mx-auto px-4 py-12 md:py-16">
+          <p className="upworthy-tag mb-4">{category!.category_name}</p>
+          <h1 className="font-display text-4xl font-black leading-[0.98] tracking-tight text-foreground md:text-6xl lg:text-7xl">
+            {category!.headline}
+          </h1>
+          {category!.subheadline && (
+            <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+              {category!.subheadline}
+            </p>
           )}
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" /> {readTime}
-          </span>
+          <p className="mt-6 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            {articles.length} {articles.length === 1 ? "article" : "articles"} in this category
+          </p>
         </div>
-      </article>
+      </section>
 
-      {/* HUGE EMOTION-FIRST IMAGE */}
-      {data.hero_image_url && (
-        <div className="container mx-auto max-w-5xl px-4 pt-8 md:pt-12">
-          <img
-            src={data.hero_image_url}
-            alt={data.headline}
-            className="aspect-[16/10] w-full object-cover"
-          />
+      {articles.length === 0 ? (
+        <div className="container mx-auto max-w-2xl px-4 py-24 text-center">
+          <p className="text-lg text-muted-foreground">No articles published in this category yet — check back soon.</p>
         </div>
-      )}
+      ) : (
+        <>
+          {/* FEATURED ARTICLE */}
+          {featured && (
+            <section className="border-b border-border">
+              <Link
+                to="/$slug/$article"
+                params={{ slug, article: featured.article_slug }}
+                className="container mx-auto grid gap-6 px-4 py-12 md:grid-cols-12 md:gap-10 md:py-16"
+              >
+                {featured.hero_image_url && (
+                  <div className="md:col-span-7">
+                    <img src={featured.hero_image_url} alt={featured.headline}
+                      className="aspect-[4/3] w-full object-cover md:aspect-[5/4]" />
+                  </div>
+                )}
+                <div className="flex flex-col justify-center md:col-span-5">
+                  <span className="upworthy-tag mb-4 self-start">{TRENDING_TAGS[0]}</span>
+                  <h2 className="font-display text-3xl font-black leading-[1.05] tracking-tight text-foreground md:text-5xl">
+                    {featured.headline}
+                  </h2>
+                  {featured.subheadline && (
+                    <p className="mt-4 text-base text-muted-foreground md:text-lg">{featured.subheadline}</p>
+                  )}
+                  <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {featured.author_name || "Moneyme Editorial"} · {featured.read_time || "6 min read"}
+                  </p>
+                </div>
+              </Link>
+            </section>
+          )}
 
-      {/* ARTICLE BODY */}
-      <div className="px-4 py-12 md:py-16">
-        {blogHtml ? (
-          <div
-            className="prose-editorial"
-            dangerouslySetInnerHTML={{
-              __html: data.primary_cta_link
-                ? blogHtml.replaceAll('href="#cta"', `href="${data.primary_cta_link}" target="_blank" rel="noopener noreferrer sponsored"`)
-                : blogHtml,
-            }}
-          />
-        ) : (
-          <div className="prose-editorial"><p className="text-muted-foreground">No article content yet.</p></div>
-        )}
-
-        {/* MID-STORY CTA — appears after article body */}
-        {data.primary_cta_link && (
-          <div className="mx-auto mt-8 max-w-[700px]">
-            <a
-              href={data.primary_cta_link}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              className="block w-full border-[3px] border-foreground bg-primary px-6 py-5 text-center font-display text-lg font-extrabold uppercase tracking-wider text-primary-foreground shadow-[6px_6px_0_0_var(--color-foreground)] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_0_var(--color-foreground)]"
-            >
-              {ctaCopy} →
-            </a>
-          </div>
-        )}
-      </div>
-
-      {/* FEATURED DEALS */}
-      {rows.length > 0 && (
-        <section className="container mx-auto max-w-5xl px-4 pb-20">
-          <div className="border-y-4 border-foreground py-3">
-            <p className="upworthy-tag">Featured Deals</p>
-          </div>
-          <h2 className="mt-6 font-display text-3xl font-black uppercase tracking-tight md:text-4xl">Top picks, side by side.</h2>
-
-          <div className="mt-8 overflow-hidden border-2 border-foreground">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-foreground text-xs uppercase tracking-wider text-background">
-                  <tr>
-                    <th className="px-6 py-4">Provider</th>
-                    <th className="px-6 py-4">Price</th>
-                    <th className="px-6 py-4">Best For</th>
-                    <th className="px-6 py-4">Verified</th>
-                    <th className="px-6 py-4 text-right">Rating</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y-2 divide-foreground/10">
-                  {rows.map((row, i) => (
-                    <tr key={`${row.provider}-${i}`} className="bg-background transition-colors hover:bg-secondary">
-                      <td className="px-6 py-5 font-display text-base font-extrabold">{row.provider}</td>
-                      <td className="px-6 py-5">{row.price ?? "—"}</td>
-                      <td className="px-6 py-5 text-muted-foreground">{row.best_for ?? "—"}</td>
-                      <td className="px-6 py-5"><Check className="h-5 w-5 text-primary" /></td>
-                      <td className="px-6 py-5 text-right font-bold">{row.rating ? `${row.rating} ★` : "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+          {/* MORE IN THIS CATEGORY */}
+          {rest.length > 0 && (
+            <section className="container mx-auto max-w-3xl px-4 py-16 md:py-20">
+              <div className="mb-10 flex items-baseline justify-between border-b-2 border-foreground pb-3">
+                <h2 className="font-display text-2xl font-black uppercase tracking-tight md:text-3xl">More in {category!.category_name}</h2>
+                <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{rest.length} more</span>
+              </div>
+              <div className="flex flex-col">
+                {rest.map((a, idx) => {
+                  const tag = TRENDING_TAGS[(idx + 1) % TRENDING_TAGS.length];
+                  return (
+                    <Link
+                      key={a.id}
+                      to="/$slug/$article"
+                      params={{ slug, article: a.article_slug }}
+                      className="group grid gap-5 border-b border-border py-8 first:pt-0 last:border-b-0 md:grid-cols-[1fr_240px] md:gap-8 md:py-10"
+                    >
+                      <div className="flex flex-col">
+                        <div className="mb-3 flex items-center gap-3">
+                          <span className="upworthy-tag">{tag}</span>
+                        </div>
+                        <h3 className="font-display text-2xl font-black leading-[1.1] tracking-tight text-foreground transition-colors group-hover:text-primary md:text-3xl">
+                          {a.headline}
+                        </h3>
+                        {a.subheadline && (
+                          <p className="mt-3 line-clamp-2 text-base text-muted-foreground">{a.subheadline}</p>
+                        )}
+                        <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          {a.author_name || "Moneyme Editorial"} · {a.read_time || "6 min read"}
+                        </p>
+                      </div>
+                      {a.hero_image_url && (
+                        <div className="row-start-1 md:row-auto">
+                          <img src={a.hero_image_url} alt={a.headline}
+                            className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] md:aspect-square" />
+                        </div>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </>
       )}
 
       <SiteFooter />
-
-      {/* STICKY BOTTOM CTA */}
-      {data.primary_cta_link && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-background">
-          <div className="container mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-            <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-primary">Top recommendation</p>
-              <p className="truncate text-sm font-bold text-foreground">
-                {topPick?.provider ? `${topPick.provider} — ${topPick.best_for ?? "Editor's pick"}` : `Best in ${data.category_name}`}
-              </p>
-            </div>
-            <a
-              href={data.primary_cta_link}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              className="group inline-flex shrink-0 items-center gap-2 border-2 border-foreground bg-primary px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-primary-foreground transition-all hover:opacity-90"
-            >
-              View deal
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </a>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

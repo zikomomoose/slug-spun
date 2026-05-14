@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminPreviewRouteImport } from './routes/admin.preview'
+import { Route as SlugArticleRouteImport } from './routes/$slug.$article'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -46,30 +47,38 @@ const AdminPreviewRoute = AdminPreviewRouteImport.update({
   path: '/preview',
   getParentRoute: () => AdminRoute,
 } as any)
+const SlugArticleRoute = SlugArticleRouteImport.update({
+  id: '/$article',
+  path: '/$article',
+  getParentRoute: () => SlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$slug': typeof SlugRoute
+  '/$slug': typeof SlugRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$slug': typeof SlugRoute
+  '/$slug': typeof SlugRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$slug': typeof SlugRoute
+  '/$slug': typeof SlugRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
 }
 export interface FileRouteTypes {
@@ -80,9 +89,17 @@ export interface FileRouteTypes {
     | '/admin'
     | '/rss.xml'
     | '/sitemap.xml'
+    | '/$slug/$article'
     | '/admin/preview'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$slug' | '/admin' | '/rss.xml' | '/sitemap.xml' | '/admin/preview'
+  to:
+    | '/'
+    | '/$slug'
+    | '/admin'
+    | '/rss.xml'
+    | '/sitemap.xml'
+    | '/$slug/$article'
+    | '/admin/preview'
   id:
     | '__root__'
     | '/'
@@ -90,12 +107,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/rss.xml'
     | '/sitemap.xml'
+    | '/$slug/$article'
     | '/admin/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  SlugRoute: typeof SlugRoute
+  SlugRoute: typeof SlugRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -145,8 +163,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPreviewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/$slug/$article': {
+      id: '/$slug/$article'
+      path: '/$article'
+      fullPath: '/$slug/$article'
+      preLoaderRoute: typeof SlugArticleRouteImport
+      parentRoute: typeof SlugRoute
+    }
   }
 }
+
+interface SlugRouteChildren {
+  SlugArticleRoute: typeof SlugArticleRoute
+}
+
+const SlugRouteChildren: SlugRouteChildren = {
+  SlugArticleRoute: SlugArticleRoute,
+}
+
+const SlugRouteWithChildren = SlugRoute._addFileChildren(SlugRouteChildren)
 
 interface AdminRouteChildren {
   AdminPreviewRoute: typeof AdminPreviewRoute
@@ -160,7 +195,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  SlugRoute: SlugRoute,
+  SlugRoute: SlugRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -168,3 +203,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
