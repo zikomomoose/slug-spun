@@ -292,6 +292,7 @@ function AdminPage() {
           setGenerating={setGenerating}
           campaigns={campaigns}
           onSave={saveArticle}
+          refresh={refresh}
         />
       )}
     </div>
@@ -371,7 +372,7 @@ function CampaignModal({ editing, setEditing, password, onSave }: any) {
   );
 }
 
-function ArticleModal({ editing, setEditing, password, generating, setGenerating, campaigns, onSave }: any) {
+function ArticleModal({ editing, setEditing, password, generating, setGenerating, campaigns, onSave, refresh }: any) {
   const parentCampaign = campaigns.find((c: any) => c.slug === editing.category_slug);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setEditing(null)}>
@@ -460,7 +461,27 @@ function ArticleModal({ editing, setEditing, password, generating, setGenerating
                       author_name: out.author_name ?? editing.author_name,
                       read_time: out.read_time ?? editing.read_time,
                     });
-                    toast.success("Generated with AI");
+                    // Also push partner_logos + comparison_rows up to the parent category
+                    if (parentCampaign && (out.partner_logos?.length || out.comparison_rows?.length)) {
+                      try {
+                        await adminUpsertCampaign({
+                          data: {
+                            password,
+                            campaign: {
+                              ...parentCampaign,
+                              partner_logos: out.partner_logos ?? parentCampaign.partner_logos ?? [],
+                              comparison_rows: out.comparison_rows ?? parentCampaign.comparison_rows ?? [],
+                            },
+                          },
+                        });
+                        await refresh?.();
+                        toast.success("Generated article + updated category logos & comparison table");
+                      } catch (e: any) {
+                        toast.error("Article generated, but updating category JSON failed: " + (e.message || ""));
+                      }
+                    } else {
+                      toast.success("Generated with AI");
+                    }
                   } catch (e: any) {
                     toast.error(e.message || "Generation failed");
                   } finally {
@@ -471,7 +492,7 @@ function ArticleModal({ editing, setEditing, password, generating, setGenerating
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Generates a 700-1000 word HTML article body, author byline, and read time for this article. Comparison table & partner logos live on the parent category.
+              Generates the HTML article body, byline, and read time — and refreshes the parent category's <b>partner logos</b> and <b>comparison table JSON</b> in the same shot.
             </p>
           </div>
         </div>
