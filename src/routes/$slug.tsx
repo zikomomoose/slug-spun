@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { createFileRoute, notFound, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -79,7 +79,14 @@ type ArticleRow = {
 
 function CategoryHubPage() {
   const { slug } = Route.useParams();
+  const location = useLocation();
   const { category, articles } = Route.useLoaderData();
+  const pathParts = location.pathname.split("/").filter(Boolean);
+
+  if (pathParts.length > 1) {
+    return <Outlet />;
+  }
+
   const list = (articles ?? []) as unknown as ArticleRow[];
   const featured = list[0];
   const rest = list.slice(1);
