@@ -292,6 +292,7 @@ function AdminPage() {
           setGenerating={setGenerating}
           campaigns={campaigns}
           onSave={saveArticle}
+          refresh={refresh}
         />
       )}
     </div>
