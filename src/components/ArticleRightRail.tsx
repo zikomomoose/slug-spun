@@ -21,7 +21,7 @@ export function ArticleRightRail({
   currentArticleId: string;
   currentCategorySlug: string;
 }) {
-  const { data: trending } = useQuery({
+  const { data: trending, isLoading: trendingLoading } = useQuery({
     queryKey: ["rail-trending"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -36,7 +36,7 @@ export function ArticleRightRail({
     staleTime: 60_000,
   });
 
-  const { data: related } = useQuery({
+  const { data: related, isLoading: relatedLoading } = useQuery({
     queryKey: ["rail-related", currentCategorySlug, currentArticleId],
     queryFn: async () => {
       const { data, error } = await supabase
