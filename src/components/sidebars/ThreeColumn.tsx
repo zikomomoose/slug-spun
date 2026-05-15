@@ -16,12 +16,12 @@ export function ThreeColumn({
 }) {
   return (
     <div className="container mx-auto px-4 py-10 md:py-14">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:gap-10">
-        <div className="order-2 lg:order-1">
+      <div className="grid grid-cols-1 gap-8 min-[960px]:grid-cols-[180px_minmax(0,1fr)_260px] min-[960px]:gap-6 xl:grid-cols-[220px_minmax(0,1fr)_300px] xl:gap-10">
+        <div className="order-2 min-[960px]:order-1">
           <LeftRail />
         </div>
-        <main className="order-1 min-w-0 lg:order-2">{children}</main>
-        <div className="order-3 lg:order-3">
+        <main className="order-1 min-w-0 min-[960px]:order-2">{children}</main>
+        <div className="order-3 min-[960px]:order-3">
           <RightRail isHome={isHome} />
         </div>
       </div>
