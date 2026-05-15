@@ -130,37 +130,47 @@ function Index() {
           <div className="flex flex-col">
             {rest.map((a, idx) => {
               const tag = TRENDING_TAGS[(idx + 1) % TRENDING_TAGS.length];
+              const showMobileAd = idx === 1 || (idx > 1 && (idx - 1) % 3 === 0);
               return (
-                <Link
-                  key={a.id}
-                  to="/$slug/$article"
-                  params={{ slug: a.category_slug, article: a.article_slug }}
-                  className="group grid gap-5 border-b border-border py-8 first:pt-0 last:border-b-0 md:grid-cols-[1fr_240px] md:gap-8 md:py-10"
-                >
-                  <div className="flex flex-col">
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="upworthy-tag">{tag}</span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        {a.campaigns?.category_name ?? a.category_slug}
-                      </span>
+                <div key={a.id} className="contents">
+                  <Link
+                    to="/$slug/$article"
+                    params={{ slug: a.category_slug, article: a.article_slug }}
+                    className="group grid gap-5 border-b border-border py-8 first:pt-0 last:border-b-0 md:grid-cols-[1fr_240px] md:gap-8 md:py-10"
+                  >
+                    <div className="flex flex-col">
+                      <div className="mb-3 flex items-center gap-3">
+                        <span className="upworthy-tag">{tag}</span>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                          {a.campaigns?.category_name ?? a.category_slug}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-2xl font-black leading-[1.1] tracking-tight text-foreground transition-colors group-hover:text-primary md:text-3xl">
+                        {a.headline}
+                      </h3>
+                      {a.subheadline && (
+                        <p className="mt-3 line-clamp-2 text-base text-muted-foreground">{a.subheadline}</p>
+                      )}
+                      <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {a.author_name || "Moneyme Editorial"} · {a.read_time || "6 min read"}
+                      </p>
                     </div>
-                    <h3 className="font-display text-2xl font-black leading-[1.1] tracking-tight text-foreground transition-colors group-hover:text-primary md:text-3xl">
-                      {a.headline}
-                    </h3>
-                    {a.subheadline && (
-                      <p className="mt-3 line-clamp-2 text-base text-muted-foreground">{a.subheadline}</p>
+                    {a.hero_image_url && (
+                      <div className="row-start-1 md:row-auto">
+                        <img src={a.hero_image_url} alt={a.headline}
+                          className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] md:aspect-square" />
+                      </div>
                     )}
-                    <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {a.author_name || "Moneyme Editorial"} · {a.read_time || "6 min read"}
-                    </p>
-                  </div>
-                  {a.hero_image_url && (
-                    <div className="row-start-1 md:row-auto">
-                      <img src={a.hero_image_url} alt={a.headline}
-                        className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] md:aspect-square" />
+                  </Link>
+                  {showMobileAd && (
+                    <div className="border-b border-border py-8 lg:hidden">
+                      <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        Advertisement
+                      </p>
+                      <AdSenseUnit slot="2640283428" />
                     </div>
                   )}
-                </Link>
+                </div>
               );
             })}
             {rest.length === 0 && (
