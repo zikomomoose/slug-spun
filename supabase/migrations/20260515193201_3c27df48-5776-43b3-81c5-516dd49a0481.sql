@@ -1,0 +1,1 @@
+DELETE FROM public.articles WHERE article_slug IN ('renters-vs-homeowners','home-insurance-savings','flood-coverage-myth','broadway-deals-guide','best-festival-tickets-2026','sports-resale-warning');
