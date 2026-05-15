@@ -18,16 +18,67 @@ export const adminListData = createServerFn({ method: "POST" })
   .inputValidator((d: { password: string }) => d)
   .handler(async ({ data }) => {
     checkPassword(data.password);
-    const [campaigns, articles, leads] = await Promise.all([
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const [campaigns, articles, leads, clicks] = await Promise.all([
       supabaseAdmin.from("campaigns").select("*").order("slug"),
       supabaseAdmin.from("articles").select("*").order("display_order", { ascending: false }),
       supabaseAdmin.from("leads").select("*").order("created_at", { ascending: false }).limit(200),
+      supabaseAdmin
+        .from("affiliate_clicks")
+        .select("created_at, category_slug, article_slug, placement, cta_label, destination_url")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(5000),
     ]);
     if (campaigns.error) throw campaigns.error;
     if (articles.error) throw articles.error;
     if (leads.error) throw leads.error;
-    return { campaigns: campaigns.data, articles: articles.data, leads: leads.data };
+    if (clicks.error) throw clicks.error;
+    return {
+      campaigns: campaigns.data,
+      articles: articles.data,
+      leads: leads.data,
+      clicks: clicks.data ?? [],
+    };
   });
+
+function csvEscape(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  const s = String(v);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export const adminExportClicksCsv = createServerFn({ method: "POST" })
+  .inputValidator((d: {
+    password: string;
+    from?: string | null;
+    to?: string | null;
+    category_slug?: string | null;
+    placement?: string | null;
+  }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    let q = supabaseAdmin
+      .from("affiliate_clicks")
+      .select("created_at, category_slug, article_slug, placement, cta_label, destination_url, utm_source, utm_medium, utm_campaign, utm_content, referrer, user_agent")
+      .order("created_at", { ascending: false })
+      .limit(50000);
+    if (data.from) q = q.gte("created_at", data.from);
+    if (data.to) q = q.lte("created_at", data.to);
+    if (data.category_slug) q = q.eq("category_slug", data.category_slug);
+    if (data.placement) q = q.eq("placement", data.placement);
+    const { data: rows, error } = await q;
+    if (error) throw error;
+    const cols = [
+      "created_at", "category_slug", "article_slug", "placement", "cta_label",
+      "destination_url", "utm_source", "utm_medium", "utm_campaign", "utm_content",
+      "referrer", "user_agent",
+    ];
+    const header = cols.join(",");
+    const body = (rows ?? []).map((r: any) => cols.map((c) => csvEscape(r[c])).join(",")).join("\n");
+    return { csv: header + "\n" + body, count: rows?.length ?? 0 };
+  });
+
 
 export const adminUpsertCampaign = createServerFn({ method: "POST" })
   .inputValidator((d: { password: string; campaign: Record<string, any>; isNew?: boolean }) => d)
