@@ -23,17 +23,17 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
-      <div className="flex h-16 w-full items-center justify-between px-4 md:h-20 md:px-8 lg:px-12">
-        <Link to="/" className="flex items-center gap-2">
-          <Logo className="text-2xl md:text-3xl" />
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 md:h-20 md:gap-8 md:px-8 lg:px-12 xl:px-16">
+        <Link to="/" className="flex shrink-0 items-center gap-2">
+          <Logo className="text-xl sm:text-2xl md:text-3xl" />
         </Link>
-        <nav className="hidden items-center gap-6 text-xs font-bold uppercase tracking-widest md:flex">
+        <nav className="hidden flex-1 items-center justify-center gap-4 text-xs font-bold uppercase tracking-widest md:flex lg:gap-6 xl:gap-8">
           {items.map((c) => (
             <Link
               key={c.slug}
               to="/$slug"
               params={{ slug: c.slug }}
-              className="text-foreground transition-colors hover:text-primary"
+              className="whitespace-nowrap text-foreground transition-colors hover:text-primary"
             >
               {c.category_name}
             </Link>
@@ -41,7 +41,7 @@ export function SiteHeader() {
         </nav>
         <Link
           to="/"
-          className="bg-primary px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-primary-foreground transition-all hover:opacity-90"
+          className="shrink-0 whitespace-nowrap bg-primary px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider text-primary-foreground transition-all hover:opacity-90 sm:px-4 sm:text-xs"
         >
           Subscribe
         </Link>
