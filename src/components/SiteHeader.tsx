@@ -1,7 +1,26 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./Logo";
 
+type NavCampaign = { slug: string; category_name: string; display_order: number };
+
 export function SiteHeader() {
+  const { data: campaigns } = useQuery({
+    queryKey: ["nav-campaigns"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("campaigns")
+        .select("slug, category_name, display_order")
+        .order("display_order", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as NavCampaign[];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const items = campaigns ?? [];
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:h-20">
@@ -9,11 +28,16 @@ export function SiteHeader() {
           <Logo className="text-2xl md:text-3xl" />
         </Link>
         <nav className="hidden items-center gap-6 text-xs font-bold uppercase tracking-widest md:flex">
-          <Link to="/$slug" params={{ slug: "health" }} className="text-foreground transition-colors hover:text-primary">Health</Link>
-          <Link to="/$slug" params={{ slug: "finance" }} className="text-foreground transition-colors hover:text-primary">Finance</Link>
-          <Link to="/$slug" params={{ slug: "travel" }} className="text-foreground transition-colors hover:text-primary">Travel</Link>
-          <Link to="/$slug" params={{ slug: "tech" }} className="text-foreground transition-colors hover:text-primary">Tech</Link>
-          <Link to="/$slug" params={{ slug: "insurance" }} className="text-foreground transition-colors hover:text-primary">Insurance</Link>
+          {items.map((c) => (
+            <Link
+              key={c.slug}
+              to="/$slug"
+              params={{ slug: c.slug }}
+              className="text-foreground transition-colors hover:text-primary"
+            >
+              {c.category_name}
+            </Link>
+          ))}
         </nav>
         <Link
           to="/"
