@@ -10,6 +10,7 @@ interface AdSenseUnitProps {
   client?: string;
   slot: string;
   format?: string;
+  layoutKey?: string;
   responsive?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -19,6 +20,7 @@ export function AdSenseUnit({
   client = "ca-pub-7549173594801158",
   slot,
   format = "auto",
+  layoutKey,
   responsive = true,
   className,
   style,
@@ -53,7 +55,9 @@ export function AdSenseUnit({
       data-ad-client={client}
       data-ad-slot={slot}
       data-ad-format={format}
-      data-full-width-responsive={responsive ? "true" : "false"}
+      {...(layoutKey ? { "data-ad-layout-key": layoutKey } : {})}
+      {...(format === "fluid" ? {} : { "data-full-width-responsive": responsive ? "true" : "false" })}
     />
   );
 }
+
