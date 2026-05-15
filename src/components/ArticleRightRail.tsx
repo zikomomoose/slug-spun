@@ -21,7 +21,7 @@ export function ArticleRightRail({
   currentArticleId: string;
   currentCategorySlug: string;
 }) {
-  const { data: trending, isLoading: trendingLoading } = useQuery({
+  const { data: trending } = useQuery({
     queryKey: ["rail-trending"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -36,7 +36,7 @@ export function ArticleRightRail({
     staleTime: 60_000,
   });
 
-  const { data: related, isLoading: relatedLoading } = useQuery({
+  const { data: related } = useQuery({
     queryKey: ["rail-related", currentCategorySlug, currentArticleId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -64,57 +64,35 @@ export function ArticleRightRail({
           <p className="text-[10px] font-extrabold uppercase tracking-widest">Trending Now</p>
         </div>
         <ol className="flex flex-col">
-          {trendingLoading &&
-            Array.from({ length: 5 }).map((_, i) => (
-              <li key={i} className="flex items-start gap-3 border-b border-border py-3 last:border-b-0">
-                <span className="font-display text-xl font-black leading-none text-muted-foreground/30">
+          {trendingList.map((a, i) => (
+            <li key={a.id} className="border-b border-border last:border-b-0">
+              <Link
+                to="/$slug/$article"
+                params={{ slug: a.category_slug, article: a.article_slug }}
+                className="group flex items-start gap-3 py-3"
+              >
+                <span className="font-display text-xl font-black leading-none text-primary">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="h-3 w-full animate-pulse rounded bg-muted" />
-              </li>
-            ))}
-          {!trendingLoading &&
-            trendingList.map((a, i) => (
-              <li key={a.id} className="border-b border-border last:border-b-0">
-                <Link
-                  to="/$slug/$article"
-                  params={{ slug: a.category_slug, article: a.article_slug }}
-                  className="group flex items-start gap-3 py-3"
-                >
-                  <span className="font-display text-xl font-black leading-none text-primary">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-3">
-                    {a.headline}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          {!trendingLoading && trendingList.length === 0 && (
-            <li className="py-3 text-xs text-muted-foreground">No trending stories yet — check back soon.</li>
+                <span className="text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-3">
+                  {a.headline}
+                </span>
+              </Link>
+            </li>
+          ))}
+          {trendingList.length === 0 && (
+            <li className="py-3 text-xs text-muted-foreground">Loading…</li>
           )}
         </ol>
       </section>
 
       {/* Related */}
-      <section className="border-2 border-foreground bg-background p-4 shadow-[4px_4px_0_0_var(--color-foreground)]">
-        <div className="mb-3 flex items-center gap-2 border-b-2 border-foreground pb-2">
-          <Sparkles className="h-4 w-4" />
-          <p className="text-[10px] font-extrabold uppercase tracking-widest">More Like This</p>
-        </div>
-        {relatedLoading ? (
-          <ul className="flex flex-col gap-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <li key={i} className="grid grid-cols-[64px_1fr] gap-3">
-                <div className="aspect-square w-16 animate-pulse bg-muted" />
-                <div className="flex flex-col gap-2">
-                  <span className="h-3 w-full animate-pulse rounded bg-muted" />
-                  <span className="h-3 w-4/5 animate-pulse rounded bg-muted" />
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : relatedList.length > 0 ? (
+      {relatedList.length > 0 && (
+        <section className="border-2 border-foreground bg-background p-4 shadow-[4px_4px_0_0_var(--color-foreground)]">
+          <div className="mb-3 flex items-center gap-2 border-b-2 border-foreground pb-2">
+            <Sparkles className="h-4 w-4" />
+            <p className="text-[10px] font-extrabold uppercase tracking-widest">More Like This</p>
+          </div>
           <ul className="flex flex-col gap-3">
             {relatedList.map((a) => (
               <li key={a.id}>
@@ -140,10 +118,8 @@ export function ArticleRightRail({
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-xs text-muted-foreground">No related stories in this category yet.</p>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Newsletter */}
       <section className="border-2 border-foreground bg-secondary p-4 shadow-[4px_4px_0_0_var(--color-foreground)]">
