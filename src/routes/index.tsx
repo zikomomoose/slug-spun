@@ -112,9 +112,9 @@ function Index() {
       )}
 
       <section className="container mx-auto px-4 py-16 md:py-24">
-        <div className="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12">
-          <aside className="order-last lg:order-first">
-            <div className="lg:sticky lg:top-24">
+        <div className="grid gap-10 md:grid-cols-[280px_minmax(0,1fr)] md:gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12">
+          <aside>
+            <div className="md:sticky md:top-24">
               <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 Advertisement
               </p>
