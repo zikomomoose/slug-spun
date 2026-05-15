@@ -23,7 +23,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 md:h-20">
+      <div className="flex h-16 w-full items-center justify-between px-4 md:h-20 md:px-8 lg:px-12">
         <Link to="/" className="flex items-center gap-2">
           <Logo className="text-2xl md:text-3xl" />
         </Link>
