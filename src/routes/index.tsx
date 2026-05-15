@@ -111,9 +111,9 @@ function Index() {
         </section>
       )}
 
-      <section className="container relative mx-auto px-4 py-16 md:py-24">
-        <aside className="hidden lg:block absolute left-4 top-16 w-[280px] xl:w-[300px]">
-          <div className="sticky top-24">
+      <section className="mx-auto grid max-w-[1680px] grid-cols-1 gap-8 px-4 py-16 md:py-24 xl:grid-cols-[minmax(220px,1fr)_minmax(0,48rem)_minmax(220px,1fr)] xl:gap-10">
+        <aside className="hidden min-w-0 xl:block">
+          <div className="sticky top-24 w-full max-w-[300px] overflow-hidden">
             <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               Advertisement
             </p>
@@ -121,16 +121,7 @@ function Index() {
           </div>
         </aside>
 
-        <aside className="hidden lg:block absolute right-4 top-16 w-[280px] overflow-hidden xl:w-[300px]">
-          <div className="sticky top-24">
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-              Advertisement
-            </p>
-            <AdSenseUnit slot="3074186246" responsive={false} style={{ width: "300px", maxWidth: "100%" }} />
-          </div>
-        </aside>
-
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto w-full max-w-3xl">
           <div className="mb-10 flex items-baseline justify-between border-b-2 border-foreground pb-3">
             <h2 className="font-display text-2xl font-black uppercase tracking-tight md:text-3xl">More Stories</h2>
             <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{rest.length} articles</span>
@@ -187,6 +178,15 @@ function Index() {
             )}
           </div>
         </div>
+
+        <aside className="hidden min-w-0 xl:block">
+          <div className="sticky top-24 ml-auto w-full max-w-[300px] overflow-hidden">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              Advertisement
+            </p>
+            <AdSenseUnit slot="3074186246" style={{ width: "100%" }} />
+          </div>
+        </aside>
       </section>
 
       <SiteFooter />
