@@ -253,6 +253,8 @@ function AdminPage() {
           </div>
         </section>
 
+        <ClicksPanel clicks={clicks} campaigns={campaigns} password={password} />
+
         <section>
           <h2 className="mb-4 text-xl font-semibold">Leads ({leads.length})</h2>
           <Card className="overflow-x-auto">
