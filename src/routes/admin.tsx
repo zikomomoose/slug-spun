@@ -17,6 +17,8 @@ import {
   adminDeleteArticle,
   adminGenerateCampaignContent,
   adminExportClicksCsv,
+  adminListClicks,
+  adminInsertSampleClicks,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
@@ -520,14 +522,55 @@ function ArticleModal({ editing, setEditing, password, generating, setGenerating
   );
 }
 
-function ClicksPanel({ clicks, campaigns, password }: { clicks: any[]; campaigns: any[]; password: string }) {
+function ClicksPanel({ clicks: initialClicks, campaigns, password }: { clicks: any[]; campaigns: any[]; password: string }) {
+  const [clicks, setClicks] = useState<any[]>(initialClicks);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
   const [filterPlacement, setFilterPlacement] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">(initialClicks.length ? "ready" : "idle");
+  const [error, setError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(initialClicks.length ? new Date().toISOString() : null);
+  const [windowRange, setWindowRange] = useState<{ from: string; to: string; days: number } | null>(null);
+  const [seeding, setSeeding] = useState(false);
 
-  // Filter the in-memory 30d set for the dashboard view
+  async function reload() {
+    setStatus("loading");
+    setError(null);
+    try {
+      const res = await adminListClicks({ data: { password, days: 30 } });
+      setClicks(res.clicks);
+      setWindowRange(res.window);
+      setLastUpdated(res.fetchedAt);
+      setStatus("ready");
+    } catch (e: any) {
+      setError(e?.message || "Failed to load clicks. Check admin password / RLS.");
+      setStatus("error");
+    }
+  }
+
+  // Always pull a fresh, server-timestamped snapshot on mount so a hard refresh
+  // shows real current data (and surfaces errors if Supabase access fails).
+  useEffect(() => {
+    void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function seedSample() {
+    if (!confirm("Insert ~10 sample affiliate_clicks rows? They will be tagged [SAMPLE] in cta_label so you can find/delete them later.")) return;
+    setSeeding(true);
+    try {
+      const res = await adminInsertSampleClicks({ data: { password } });
+      toast.success(`Inserted ${res.inserted} sample rows`);
+      await reload();
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to insert sample data");
+    } finally {
+      setSeeding(false);
+    }
+  }
+
   const filtered = clicks.filter((c) => {
     if (filterCategory && c.category_slug !== filterCategory) return false;
     if (filterPlacement && c.placement !== filterPlacement) return false;
@@ -580,17 +623,47 @@ function ClicksPanel({ clicks, campaigns, password }: { clicks: any[]; campaigns
     }
   }
 
+  const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "—");
+  const isLoading = status === "loading";
+  const isError = status === "error";
+  const isEmpty = status === "ready" && clicks.length === 0;
+
   return (
     <section className="mb-12">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold">Affiliate clicks</h2>
-          <p className="text-xs text-muted-foreground">Showing {filtered.length} of {clicks.length} clicks (last 30 days in dashboard).</p>
+          <p className="text-xs text-muted-foreground">
+            {isLoading ? "Loading…" : `Showing ${filtered.length} of ${clicks.length} clicks`}
+            {windowRange && (
+              <> · window: {fmt(windowRange.from)} → {fmt(windowRange.to)} ({windowRange.days}d)</>
+            )}
+            {lastUpdated && <> · last updated: {fmt(lastUpdated)}</>}
+          </p>
         </div>
-        <Button onClick={exportCsv} disabled={exporting}>
-          {exporting ? "Exporting…" : "Export CSV"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={reload} disabled={isLoading}>
+            {isLoading ? "Refreshing…" : "Refresh"}
+          </Button>
+          <Button variant="outline" onClick={seedSample} disabled={seeding || isLoading}>
+            {seeding ? "Inserting…" : "Insert sample data"}
+          </Button>
+          <Button onClick={exportCsv} disabled={exporting}>
+            {exporting ? "Exporting…" : "Export CSV"}
+          </Button>
+        </div>
       </div>
+
+      {isError && (
+        <Card className="mb-4 border-destructive/40 bg-destructive/5 p-4 text-sm">
+          <p className="font-semibold text-destructive">Couldn't load affiliate clicks</p>
+          <p className="mt-1 text-xs text-muted-foreground">{error}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            This usually means the admin password expired, the server function failed, or RLS is blocking the read.
+          </p>
+          <Button size="sm" variant="outline" className="mt-3" onClick={reload}>Try again</Button>
+        </Card>
+      )}
 
       <Card className="mb-4 grid gap-3 p-4 md:grid-cols-4">
         <label className="flex flex-col gap-1 text-xs">
@@ -619,44 +692,54 @@ function ClicksPanel({ clicks, campaigns, password }: { clicks: any[]; campaigns
         </label>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="p-4">
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By day</h3>
-          {dayRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks</p> : (
-            <table className="w-full text-sm">
-              <tbody>
-                {dayRows.map(([day, n]) => (
-                  <tr key={day} className="border-b last:border-0"><td className="py-1.5 font-mono text-xs">{day}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+      {isLoading && clicks.length === 0 ? (
+        <Card className="p-8 text-center text-sm text-muted-foreground">Loading clicks from the database…</Card>
+      ) : isEmpty ? (
+        <Card className="p-8 text-center text-sm text-muted-foreground">
+          No affiliate clicks recorded yet in the last 30 days.
+          <br />
+          Use “Insert sample data” to verify the panel renders aggregates.
         </Card>
-        <Card className="p-4">
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By campaign</h3>
-          {campaignRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks</p> : (
-            <table className="w-full text-sm">
-              <tbody>
-                {campaignRows.map(([cat, n]) => (
-                  <tr key={cat} className="border-b last:border-0"><td className="truncate py-1.5 font-mono text-xs">{cat}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Card>
-        <Card className="p-4">
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By placement</h3>
-          {placementRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks</p> : (
-            <table className="w-full text-sm">
-              <tbody>
-                {placementRows.map(([pl, n]) => (
-                  <tr key={pl} className="border-b last:border-0"><td className="truncate py-1.5 font-mono text-xs">{pl}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Card>
-      </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card className="p-4">
+            <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By day</h3>
+            {dayRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks match filters</p> : (
+              <table className="w-full text-sm">
+                <tbody>
+                  {dayRows.map(([day, n]) => (
+                    <tr key={day} className="border-b last:border-0"><td className="py-1.5 font-mono text-xs">{day}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
+          <Card className="p-4">
+            <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By campaign</h3>
+            {campaignRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks match filters</p> : (
+              <table className="w-full text-sm">
+                <tbody>
+                  {campaignRows.map(([cat, n]) => (
+                    <tr key={cat} className="border-b last:border-0"><td className="truncate py-1.5 font-mono text-xs">{cat}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
+          <Card className="p-4">
+            <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By placement</h3>
+            {placementRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks match filters</p> : (
+              <table className="w-full text-sm">
+                <tbody>
+                  {placementRows.map(([pl, n]) => (
+                    <tr key={pl} className="border-b last:border-0"><td className="truncate py-1.5 font-mono text-xs">{pl}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
+        </div>
+      )}
     </section>
   );
 }
