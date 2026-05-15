@@ -7,6 +7,8 @@ import { Check, ArrowRight, Calendar, Clock, Facebook, Twitter, MessageCircle, L
 import { toast } from "sonner";
 import { buildTrackedHref } from "@/lib/track-click";
 import { enhanceArticleHtml } from "@/lib/html-seo";
+import { ReadingProgress } from "@/components/ReadingProgress";
+import { ArticleRightRail } from "@/components/ArticleRightRail";
 
 type ComparisonRow = { provider: string; price?: string; best_for?: string; rating?: string };
 
@@ -191,8 +193,10 @@ function ArticlePage() {
 
   return (
     <div className="min-h-screen bg-background pb-24">
+      <ReadingProgress />
       <SiteHeader />
       <ShareBar url={shareUrl} title={article!.headline} />
+      <ArticleRightRail currentArticleId={article!.id} currentCategorySlug={slug} />
 
       <div className="container mx-auto max-w-3xl px-4 pt-4">
         <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
