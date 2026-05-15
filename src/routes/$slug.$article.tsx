@@ -311,6 +311,23 @@ function ArticlePage() {
         </section>
       )}
 
+      <section className="container mx-auto max-w-3xl px-4 pb-16">
+        <div className="border-t-2 border-foreground pt-8">
+          <p className="upworthy-tag">About the author</p>
+          <div className="mt-4 flex items-start gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-extrabold text-background">
+              {author.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
+            </div>
+            <div>
+              <p className="font-display text-lg font-extrabold text-foreground">{author}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {author} writes for Moneyme on {category?.category_name || "consumer finance"}, vetting offers and comparing providers so readers can choose with confidence.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <SiteFooter />
 
       {ctaLink && (
