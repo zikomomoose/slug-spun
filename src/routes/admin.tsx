@@ -16,6 +16,7 @@ import {
   adminUpsertArticle,
   adminDeleteArticle,
   adminGenerateCampaignContent,
+  adminExportClicksCsv,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
@@ -38,6 +39,7 @@ function AdminPage() {
   const [campaigns, setCampaigns] = useState<any[]>([]);
   const [articles, setArticles] = useState<any[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
+  const [clicks, setClicks] = useState<any[]>([]);
   const [editingCampaign, setEditingCampaign] = useState<any | null>(null);
   const [editingArticle, setEditingArticle] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
@@ -59,6 +61,7 @@ function AdminPage() {
       setCampaigns(res.campaigns || []);
       setArticles(res.articles || []);
       setLeads(res.leads || []);
+      setClicks(res.clicks || []);
       setAuthed(true);
       sessionStorage.setItem(STORAGE_KEY, pw);
     } catch {
@@ -74,6 +77,7 @@ function AdminPage() {
     setCampaigns(res.campaigns || []);
     setArticles(res.articles || []);
     setLeads(res.leads || []);
+    setClicks(res.clicks || []);
   }
 
   function parseJsonField(v: any, fallback: any) {
@@ -248,6 +252,8 @@ function AdminPage() {
             })}
           </div>
         </section>
+
+        <ClicksPanel clicks={clicks} campaigns={campaigns} password={password} />
 
         <section>
           <h2 className="mb-4 text-xl font-semibold">Leads ({leads.length})</h2>
@@ -511,5 +517,146 @@ function ArticleModal({ editing, setEditing, password, generating, setGenerating
         </div>
       </Card>
     </div>
+  );
+}
+
+function ClicksPanel({ clicks, campaigns, password }: { clicks: any[]; campaigns: any[]; password: string }) {
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [filterCategory, setFilterCategory] = useState("");
+  const [filterPlacement, setFilterPlacement] = useState("");
+  const [exporting, setExporting] = useState(false);
+
+  // Filter the in-memory 30d set for the dashboard view
+  const filtered = clicks.filter((c) => {
+    if (filterCategory && c.category_slug !== filterCategory) return false;
+    if (filterPlacement && c.placement !== filterPlacement) return false;
+    if (from && c.created_at < from) return false;
+    if (to && c.created_at > to) return false;
+    return true;
+  });
+
+  const byDay: Record<string, number> = {};
+  const byCampaign: Record<string, number> = {};
+  const byPlacement: Record<string, number> = {};
+  for (const c of filtered) {
+    const day = (c.created_at || "").slice(0, 10);
+    if (day) byDay[day] = (byDay[day] || 0) + 1;
+    const cat = c.category_slug || "(none)";
+    byCampaign[cat] = (byCampaign[cat] || 0) + 1;
+    const pl = c.placement || "(none)";
+    byPlacement[pl] = (byPlacement[pl] || 0) + 1;
+  }
+
+  const placementOptions = Array.from(new Set(clicks.map((c) => c.placement).filter(Boolean))) as string[];
+  const dayRows = Object.entries(byDay).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
+  const campaignRows = Object.entries(byCampaign).sort((a, b) => b[1] - a[1]);
+  const placementRows = Object.entries(byPlacement).sort((a, b) => b[1] - a[1]);
+
+  async function exportCsv() {
+    setExporting(true);
+    try {
+      const res = await adminExportClicksCsv({
+        data: {
+          password,
+          from: from ? new Date(from).toISOString() : null,
+          to: to ? new Date(to + "T23:59:59").toISOString() : null,
+          category_slug: filterCategory || null,
+          placement: filterPlacement || null,
+        },
+      });
+      const blob = new Blob([res.csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `affiliate-clicks-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`Exported ${res.count} clicks`);
+    } catch (e: any) {
+      toast.error(e.message || "Export failed");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  return (
+    <section className="mb-12">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold">Affiliate clicks</h2>
+          <p className="text-xs text-muted-foreground">Showing {filtered.length} of {clicks.length} clicks (last 30 days in dashboard).</p>
+        </div>
+        <Button onClick={exportCsv} disabled={exporting}>
+          {exporting ? "Exporting…" : "Export CSV"}
+        </Button>
+      </div>
+
+      <Card className="mb-4 grid gap-3 p-4 md:grid-cols-4">
+        <label className="flex flex-col gap-1 text-xs">
+          <span className="text-muted-foreground">From</span>
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs">
+          <span className="text-muted-foreground">To</span>
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs">
+          <span className="text-muted-foreground">Campaign</span>
+          <select className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+            value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
+            <option value="">All</option>
+            {campaigns.map((c) => (<option key={c.slug} value={c.slug}>/{c.slug}</option>))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs">
+          <span className="text-muted-foreground">Placement</span>
+          <select className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+            value={filterPlacement} onChange={(e) => setFilterPlacement(e.target.value)}>
+            <option value="">All</option>
+            {placementOptions.map((p) => (<option key={p} value={p}>{p}</option>))}
+          </select>
+        </label>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="p-4">
+          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By day</h3>
+          {dayRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks</p> : (
+            <table className="w-full text-sm">
+              <tbody>
+                {dayRows.map(([day, n]) => (
+                  <tr key={day} className="border-b last:border-0"><td className="py-1.5 font-mono text-xs">{day}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
+        <Card className="p-4">
+          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By campaign</h3>
+          {campaignRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks</p> : (
+            <table className="w-full text-sm">
+              <tbody>
+                {campaignRows.map(([cat, n]) => (
+                  <tr key={cat} className="border-b last:border-0"><td className="truncate py-1.5 font-mono text-xs">{cat}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
+        <Card className="p-4">
+          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">By placement</h3>
+          {placementRows.length === 0 ? <p className="text-xs text-muted-foreground">No clicks</p> : (
+            <table className="w-full text-sm">
+              <tbody>
+                {placementRows.map(([pl, n]) => (
+                  <tr key={pl} className="border-b last:border-0"><td className="truncate py-1.5 font-mono text-xs">{pl}</td><td className="py-1.5 text-right font-bold">{n}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
+      </div>
+    </section>
   );
 }
