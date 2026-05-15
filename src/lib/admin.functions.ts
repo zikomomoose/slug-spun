@@ -79,6 +79,70 @@ export const adminExportClicksCsv = createServerFn({ method: "POST" })
     return { csv: header + "\n" + body, count: rows?.length ?? 0 };
   });
 
+export const adminListClicks = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string; days?: number }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const days = data.days ?? 30;
+    const to = new Date();
+    const from = new Date(to.getTime() - days * 24 * 60 * 60 * 1000);
+    const { data: rows, error } = await supabaseAdmin
+      .from("affiliate_clicks")
+      .select("created_at, category_slug, article_slug, placement, cta_label, destination_url")
+      .gte("created_at", from.toISOString())
+      .order("created_at", { ascending: false })
+      .limit(5000);
+    if (error) throw error;
+    return {
+      clicks: rows ?? [],
+      window: { from: from.toISOString(), to: to.toISOString(), days },
+      fetchedAt: new Date().toISOString(),
+    };
+  });
+
+const SAMPLE_CLICKS: Array<{
+  category_slug: string;
+  article_slug: string;
+  placement: string;
+  cta_label: string;
+  destination_url: string;
+}> = [
+  { category_slug: "health", article_slug: "best-vitamins-2026", placement: "blog_inline", cta_label: "Sample — Top vitamin", destination_url: "https://example.com/vitamins?sample=1" },
+  { category_slug: "health", article_slug: "best-vitamins-2026", placement: "article_primary", cta_label: "Sample — Primary CTA", destination_url: "https://example.com/vitamins?sample=2" },
+  { category_slug: "health", article_slug: "best-vitamins-2026", placement: "sticky_footer", cta_label: "Sample — Sticky", destination_url: "https://example.com/vitamins?sample=3" },
+  { category_slug: "insurance", article_slug: "auto-insurance-deals", placement: "blog_inline", cta_label: "Sample — Insurance inline", destination_url: "https://example.com/insurance?sample=1" },
+  { category_slug: "insurance", article_slug: "auto-insurance-deals", placement: "article_primary", cta_label: "Sample — Insurance primary", destination_url: "https://example.com/insurance?sample=2" },
+  { category_slug: "shopping", article_slug: "best-deals-this-week", placement: "blog_inline", cta_label: "Sample — Deal A", destination_url: "https://example.com/shop?sample=1" },
+  { category_slug: "shopping", article_slug: "best-deals-this-week", placement: "sticky_footer", cta_label: "Sample — Deal sticky", destination_url: "https://example.com/shop?sample=2" },
+  { category_slug: "home", article_slug: "home-warranty-guide", placement: "article_primary", cta_label: "Sample — Warranty primary", destination_url: "https://example.com/home?sample=1" },
+  { category_slug: "home", article_slug: "home-warranty-guide", placement: "blog_inline", cta_label: "Sample — Warranty inline", destination_url: "https://example.com/home?sample=2" },
+  { category_slug: "shopping", article_slug: "best-deals-this-week", placement: "article_primary", cta_label: "Sample — Deal primary", destination_url: "https://example.com/shop?sample=3" },
+];
+
+export const adminInsertSampleClicks = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const now = Date.now();
+    const rows = SAMPLE_CLICKS.map((s, i) => ({
+      ...s,
+      // Spread across the last ~6 days so "by day" has data
+      created_at: new Date(now - i * 12 * 60 * 60 * 1000 - Math.random() * 60_000).toISOString(),
+      utm_source: "moneyme",
+      utm_medium: "affiliate",
+      utm_campaign: s.category_slug,
+      utm_content: `${s.article_slug}-${s.placement}`,
+      cta_label: `[SAMPLE] ${s.cta_label}`,
+      referrer: "https://moneyme.ink/admin",
+      user_agent: "MoneymeAdminSample/1.0",
+    }));
+    const { error, count } = await supabaseAdmin
+      .from("affiliate_clicks")
+      .insert(rows, { count: "exact" });
+    if (error) throw error;
+    return { inserted: count ?? rows.length };
+  });
+
 
 export const adminUpsertCampaign = createServerFn({ method: "POST" })
   .inputValidator((d: { password: string; campaign: Record<string, any>; isNew?: boolean }) => d)
