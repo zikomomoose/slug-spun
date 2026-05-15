@@ -21,6 +21,7 @@ export const Route = createFileRoute("/rss.xml")({
         const { data, error } = await supabaseAdmin
           .from("articles")
           .select("category_slug, article_slug, headline, subheadline, seo_description, author_name, published_date, updated_at, hero_image_url")
+          .is("deleted_at", null)
           .order("published_date", { ascending: false })
           .limit(50);
 

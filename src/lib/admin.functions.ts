@@ -21,7 +21,7 @@ export const adminListData = createServerFn({ method: "POST" })
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const [campaigns, articles, leads, clicks] = await Promise.all([
       supabaseAdmin.from("campaigns").select("*").order("slug"),
-      supabaseAdmin.from("articles").select("*").order("display_order", { ascending: false }),
+      supabaseAdmin.from("articles").select("*").is("deleted_at", null).order("display_order", { ascending: false }),
       supabaseAdmin.from("leads").select("*").order("created_at", { ascending: false }).limit(200),
       supabaseAdmin
         .from("affiliate_clicks")
@@ -208,6 +208,43 @@ export const adminUpsertArticle = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteArticle = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string; id: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const { error } = await supabaseAdmin
+      .from("articles")
+      .update({ deleted_at: new Date().toISOString() } as any)
+      .eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminListDeletedArticles = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const { data: rows, error } = await supabaseAdmin
+      .from("articles")
+      .select("id, article_slug, category_slug, headline, author_name, deleted_at, hero_image_url")
+      .not("deleted_at", "is", null)
+      .order("deleted_at", { ascending: false });
+    if (error) throw error;
+    return { articles: rows ?? [] };
+  });
+
+export const adminRestoreArticle = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string; id: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const { error } = await supabaseAdmin
+      .from("articles")
+      .update({ deleted_at: null } as any)
+      .eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminPurgeArticle = createServerFn({ method: "POST" })
   .inputValidator((d: { password: string; id: string }) => d)
   .handler(async ({ data }) => {
     checkPassword(data.password);

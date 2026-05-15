@@ -15,6 +15,9 @@ import {
   adminDeleteCampaign,
   adminUpsertArticle,
   adminDeleteArticle,
+  adminListDeletedArticles,
+  adminRestoreArticle,
+  adminPurgeArticle,
   adminGenerateCampaignContent,
   adminExportClicksCsv,
   adminListClicks,
@@ -140,11 +143,40 @@ function AdminPage() {
   }
 
   async function removeArticle(id: string, headline: string) {
-    if (!confirm(`Delete article "${headline}"?`)) return;
+    if (!confirm(`Delete article "${headline}"? You can restore it from the Deleted Articles section.`)) return;
     try {
       await adminDeleteArticle({ data: { password, id } });
-      toast.success("Deleted");
+      toast.success("Moved to Deleted Articles");
       await refresh();
+      await loadDeleted();
+    } catch (e: any) { toast.error(e.message); }
+  }
+
+  const [deletedArticles, setDeletedArticles] = useState<any[]>([]);
+  const [showDeleted, setShowDeleted] = useState(false);
+
+  async function loadDeleted() {
+    try {
+      const res = await adminListDeletedArticles({ data: { password } });
+      setDeletedArticles(res.articles || []);
+    } catch (e: any) { toast.error(e.message); }
+  }
+
+  async function restoreArticle(id: string) {
+    try {
+      await adminRestoreArticle({ data: { password, id } });
+      toast.success("Restored");
+      await refresh();
+      await loadDeleted();
+    } catch (e: any) { toast.error(e.message); }
+  }
+
+  async function purgeArticle(id: string, headline: string) {
+    if (!confirm(`Permanently delete "${headline}"? This cannot be undone.`)) return;
+    try {
+      await adminPurgeArticle({ data: { password, id } });
+      toast.success("Permanently deleted");
+      await loadDeleted();
     } catch (e: any) { toast.error(e.message); }
   }
 
@@ -253,6 +285,50 @@ function AdminPage() {
               );
             })}
           </div>
+        </section>
+
+        <section className="mb-12">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-xl font-semibold">
+              Deleted Articles{showDeleted ? ` (${deletedArticles.length})` : ""}
+            </h2>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                const next = !showDeleted;
+                setShowDeleted(next);
+                if (next) await loadDeleted();
+              }}
+            >
+              {showDeleted ? "Hide" : "View deleted"}
+            </Button>
+          </div>
+          {showDeleted && (
+            <Card className="p-4">
+              {deletedArticles.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No deleted articles. Articles you delete will appear here and can be restored.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {deletedArticles.map((a) => (
+                    <div key={a.id} className="flex items-center gap-3 rounded-md border p-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold">{a.headline}</div>
+                        <div className="font-mono text-[11px] text-muted-foreground">
+                          /{a.category_slug}/{a.article_slug} · deleted {new Date(a.deleted_at).toLocaleString()}
+                        </div>
+                      </div>
+                      <Button size="sm" onClick={() => restoreArticle(a.id)}>Restore</Button>
+                      <Button size="sm" variant="destructive" onClick={() => purgeArticle(a.id, a.headline)}>
+                        Delete forever
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          )}
         </section>
 
         <ClicksPanel clicks={clicks} campaigns={campaigns} password={password} />
