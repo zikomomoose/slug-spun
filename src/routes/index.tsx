@@ -121,12 +121,12 @@ function Index() {
           </div>
         </aside>
 
-        <aside className="hidden lg:block absolute right-4 top-16 w-[280px] xl:w-[300px]">
+        <aside className="hidden lg:block absolute right-4 top-16 w-[280px] overflow-hidden xl:w-[300px]">
           <div className="sticky top-24">
             <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               Advertisement
             </p>
-            <AdSenseUnit slot="3074186246" />
+            <AdSenseUnit slot="3074186246" responsive={false} style={{ width: "300px", maxWidth: "100%" }} />
           </div>
         </aside>
 
