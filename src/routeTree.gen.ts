@@ -16,6 +16,7 @@ import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminPreviewRouteImport } from './routes/admin.preview'
 import { Route as SlugArticleRouteImport } from './routes/$slug.$article'
+import { Route as ApiPublicGoRouteImport } from './routes/api/public/go'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -52,6 +53,11 @@ const SlugArticleRoute = SlugArticleRouteImport.update({
   path: '/$article',
   getParentRoute: () => SlugRoute,
 } as any)
+const ApiPublicGoRoute = ApiPublicGoRouteImport.update({
+  id: '/api/public/go',
+  path: '/api/public/go',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
+  '/api/public/go': typeof ApiPublicGoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
+  '/api/public/go': typeof ApiPublicGoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
+  '/api/public/go': typeof ApiPublicGoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$slug/$article'
     | '/admin/preview'
+    | '/api/public/go'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$slug/$article'
     | '/admin/preview'
+    | '/api/public/go'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$slug/$article'
     | '/admin/preview'
+    | '/api/public/go'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiPublicGoRoute: typeof ApiPublicGoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -170,6 +183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SlugArticleRouteImport
       parentRoute: typeof SlugRoute
     }
+    '/api/public/go': {
+      id: '/api/public/go'
+      path: '/api/public/go'
+      fullPath: '/api/public/go'
+      preLoaderRoute: typeof ApiPublicGoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -199,7 +219,18 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiPublicGoRoute: ApiPublicGoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
