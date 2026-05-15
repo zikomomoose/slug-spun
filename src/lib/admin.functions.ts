@@ -21,7 +21,7 @@ export const adminListData = createServerFn({ method: "POST" })
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const [campaigns, articles, leads, clicks] = await Promise.all([
       supabaseAdmin.from("campaigns").select("*").order("slug"),
-      supabaseAdmin.from("articles").select("*").order("display_order", { ascending: false }),
+      supabaseAdmin.from("articles").select("*").is("deleted_at", null).order("display_order", { ascending: false }),
       supabaseAdmin.from("leads").select("*").order("created_at", { ascending: false }).limit(200),
       supabaseAdmin
         .from("affiliate_clicks")
