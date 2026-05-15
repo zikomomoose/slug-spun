@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Check, ArrowRight, Calendar, Clock, Facebook, Twitter, MessageCircle, Link2 } from "lucide-react";
 import { toast } from "sonner";
+import { trackAffiliateClick } from "@/lib/track-click";
 
 type ComparisonRow = { provider: string; price?: string; best_for?: string; rating?: string };
 
