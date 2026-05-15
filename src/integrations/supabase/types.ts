@@ -73,6 +73,7 @@ export type Database = {
           category_slug: string
           created_at: string
           cta_button_label: string | null
+          deleted_at: string | null
           display_order: number
           headline: string
           hero_image_url: string | null
@@ -93,6 +94,7 @@ export type Database = {
           category_slug: string
           created_at?: string
           cta_button_label?: string | null
+          deleted_at?: string | null
           display_order?: number
           headline: string
           hero_image_url?: string | null
@@ -113,6 +115,7 @@ export type Database = {
           category_slug?: string
           created_at?: string
           cta_button_label?: string | null
+          deleted_at?: string | null
           display_order?: number
           headline?: string
           hero_image_url?: string | null
