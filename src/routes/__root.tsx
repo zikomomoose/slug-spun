@@ -84,8 +84,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "MoneyMe || Smart Comparisons for Health & Wealth" },
       { name: "twitter:description", content: "Editorial buyer's guides, verified offers and side-by-side comparisons across health, insurance, home services and shopping." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6e6095d2-29de-41e5-9937-f8d3374f186b/id-preview-39a7cb7a--48ed21d1-97c8-4832-80d5-c5d5d7d2e78e.lovable.app-1778164306101.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6e6095d2-29de-41e5-9937-f8d3374f186b/id-preview-39a7cb7a--48ed21d1-97c8-4832-80d5-c5d5d7d2e78e.lovable.app-1778164306101.png" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/6Bh8o6XAuXfiRNxCEjpRVhMBY7w1/social-images/social-1778874135218-Screenshot_2026-05-16_at_1.11.41_AM.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/6Bh8o6XAuXfiRNxCEjpRVhMBY7w1/social-images/social-1778874135218-Screenshot_2026-05-16_at_1.11.41_AM.webp" },
     ],
     links: [
       {
