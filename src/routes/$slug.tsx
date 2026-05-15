@@ -46,7 +46,14 @@ export const Route = createFileRoute("/$slug")({
       meta.push({ property: "og:image", content: image });
       meta.push({ name: "twitter:image", content: image });
     }
-    return { meta, links: [{ rel: "canonical", href: url }] };
+    return {
+      meta,
+      links: [
+        { rel: "canonical", href: url },
+        { rel: "alternate", hrefLang: "en", href: url },
+        { rel: "alternate", hrefLang: "x-default", href: url },
+      ],
+    };
   },
   component: CategoryHubPage,
   notFoundComponent: () => (
