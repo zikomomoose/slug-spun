@@ -14,13 +14,6 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Moneyme — Stories That Stop You Mid-Scroll" },
       { property: "og:description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
     ],
-    scripts: [
-      {
-        async: true,
-        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7549173594801158",
-        crossOrigin: "anonymous",
-      },
-    ],
   }),
 });
 
