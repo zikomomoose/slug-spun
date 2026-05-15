@@ -121,6 +121,15 @@ function Index() {
           </div>
         </aside>
 
+        <aside className="hidden lg:block absolute right-4 top-16 w-[280px] xl:w-[300px]">
+          <div className="sticky top-24">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              Advertisement
+            </p>
+            <AdSenseUnit slot="6346611605" format="autorelaxed" />
+          </div>
+        </aside>
+
         <div className="mx-auto max-w-3xl">
           <div className="mb-10 flex items-baseline justify-between border-b-2 border-foreground pb-3">
             <h2 className="font-display text-2xl font-black uppercase tracking-tight md:text-3xl">More Stories</h2>
