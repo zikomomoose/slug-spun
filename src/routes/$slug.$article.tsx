@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Check, ArrowRight, Calendar, Clock, Facebook, Twitter, MessageCircle, Link2 } from "lucide-react";
 import { toast } from "sonner";
+import { trackAffiliateClick } from "@/lib/track-click";
 
 type ComparisonRow = { provider: string; price?: string; best_for?: string; rating?: string };
 
@@ -193,7 +194,23 @@ function ArticlePage() {
         </div>
       )}
 
-      <div className="px-4 py-12 md:py-16">
+      <div
+        className="px-4 py-12 md:py-16"
+        onClick={(e) => {
+          if (!ctaLink) return;
+          const target = (e.target as HTMLElement).closest("a") as HTMLAnchorElement | null;
+          if (!target) return;
+          if (target.getAttribute("href") === ctaLink) {
+            trackAffiliateClick({
+              destination_url: ctaLink,
+              category_slug: slug,
+              article_slug: article!.article_slug,
+              cta_label: target.textContent?.trim().slice(0, 120) || ctaCopy,
+              placement: "blog_inline",
+            });
+          }
+        }}
+      >
         {blogHtml ? (
           <div className="prose-editorial" dangerouslySetInnerHTML={{
             __html: ctaLink ? blogHtml.replaceAll('href="#cta"', `href="${ctaLink}" target="_blank" rel="noopener noreferrer sponsored"`) : blogHtml,
@@ -202,10 +219,16 @@ function ArticlePage() {
           <div className="prose-editorial"><p className="text-muted-foreground">No article content yet.</p></div>
         )}
 
-        {/* Mandatory CTA — renders on every article when a CTA link exists */}
         {ctaLink && (
           <div className="mx-auto mt-10 max-w-[700px]">
             <a href={ctaLink} target="_blank" rel="noopener noreferrer sponsored"
+              onClick={() => trackAffiliateClick({
+                destination_url: ctaLink,
+                category_slug: slug,
+                article_slug: article!.article_slug,
+                cta_label: ctaCopy,
+                placement: "article_primary",
+              })}
               className="block w-full border-[3px] border-foreground bg-primary px-6 py-5 text-center font-display text-lg font-extrabold uppercase tracking-wider text-primary-foreground shadow-[6px_6px_0_0_var(--color-foreground)] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_0_var(--color-foreground)]">
               {ctaCopy} →
             </a>
@@ -261,6 +284,13 @@ function ArticlePage() {
               </p>
             </div>
             <a href={ctaLink} target="_blank" rel="noopener noreferrer sponsored"
+              onClick={() => trackAffiliateClick({
+                destination_url: ctaLink,
+                category_slug: slug,
+                article_slug: article!.article_slug,
+                cta_label: "View deal",
+                placement: "sticky_footer",
+              })}
               className="group inline-flex shrink-0 items-center gap-2 border-2 border-foreground bg-primary px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-primary-foreground transition-all hover:opacity-90">
               View deal
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

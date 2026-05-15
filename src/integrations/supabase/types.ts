@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      affiliate_clicks: {
+        Row: {
+          article_slug: string | null
+          category_slug: string | null
+          created_at: string
+          cta_label: string | null
+          destination_url: string
+          id: string
+          placement: string | null
+          referrer: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          article_slug?: string | null
+          category_slug?: string | null
+          created_at?: string
+          cta_label?: string | null
+          destination_url: string
+          id?: string
+          placement?: string | null
+          referrer?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          article_slug?: string | null
+          category_slug?: string | null
+          created_at?: string
+          cta_label?: string | null
+          destination_url?: string
+          id?: string
+          placement?: string | null
+          referrer?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       articles: {
         Row: {
           article_slug: string
