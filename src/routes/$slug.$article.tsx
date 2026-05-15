@@ -284,6 +284,13 @@ function ArticlePage() {
               </p>
             </div>
             <a href={ctaLink} target="_blank" rel="noopener noreferrer sponsored"
+              onClick={() => trackAffiliateClick({
+                destination_url: ctaLink,
+                category_slug: slug,
+                article_slug: article!.article_slug,
+                cta_label: "View deal",
+                placement: "sticky_footer",
+              })}
               className="group inline-flex shrink-0 items-center gap-2 border-2 border-foreground bg-primary px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-primary-foreground transition-all hover:opacity-90">
               View deal
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
