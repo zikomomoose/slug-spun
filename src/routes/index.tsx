@@ -111,63 +111,61 @@ function Index() {
         </section>
       )}
 
-      <section className="container mx-auto px-4 py-16 md:py-24">
-        <div className="grid gap-10 md:grid-cols-[280px_minmax(0,1fr)] md:gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12">
-          <aside>
-            <div className="md:sticky md:top-24">
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                Advertisement
-              </p>
-              <AdSenseUnit slot="2640283428" />
-            </div>
-          </aside>
+      <section className="container relative mx-auto px-4 py-16 md:py-24">
+        <aside className="hidden lg:block absolute left-4 top-16 w-[280px] xl:w-[300px]">
+          <div className="sticky top-24">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              Advertisement
+            </p>
+            <AdSenseUnit slot="2640283428" />
+          </div>
+        </aside>
 
-          <div className="min-w-0 max-w-3xl">
-            <div className="mb-10 flex items-baseline justify-between border-b-2 border-foreground pb-3">
-              <h2 className="font-display text-2xl font-black uppercase tracking-tight md:text-3xl">More Stories</h2>
-              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{rest.length} articles</span>
-            </div>
+        <div className="mx-auto max-w-3xl">
+          <div className="mb-10 flex items-baseline justify-between border-b-2 border-foreground pb-3">
+            <h2 className="font-display text-2xl font-black uppercase tracking-tight md:text-3xl">More Stories</h2>
+            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{rest.length} articles</span>
+          </div>
 
-            <div className="flex flex-col">
-              {rest.map((a, idx) => {
-                const tag = TRENDING_TAGS[(idx + 1) % TRENDING_TAGS.length];
-                return (
-                  <Link
-                    key={a.id}
-                    to="/$slug/$article"
-                    params={{ slug: a.category_slug, article: a.article_slug }}
-                    className="group grid gap-5 border-b border-border py-8 first:pt-0 last:border-b-0 md:grid-cols-[1fr_240px] md:gap-8 md:py-10"
-                  >
-                    <div className="flex flex-col">
-                      <div className="mb-3 flex items-center gap-3">
-                        <span className="upworthy-tag">{tag}</span>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                          {a.campaigns?.category_name ?? a.category_slug}
-                        </span>
-                      </div>
-                      <h3 className="font-display text-2xl font-black leading-[1.1] tracking-tight text-foreground transition-colors group-hover:text-primary md:text-3xl">
-                        {a.headline}
-                      </h3>
-                      {a.subheadline && (
-                        <p className="mt-3 line-clamp-2 text-base text-muted-foreground">{a.subheadline}</p>
-                      )}
-                      <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {a.author_name || "Moneyme Editorial"} · {a.read_time || "6 min read"}
-                      </p>
+          <div className="flex flex-col">
+            {rest.map((a, idx) => {
+              const tag = TRENDING_TAGS[(idx + 1) % TRENDING_TAGS.length];
+              return (
+                <Link
+                  key={a.id}
+                  to="/$slug/$article"
+                  params={{ slug: a.category_slug, article: a.article_slug }}
+                  className="group grid gap-5 border-b border-border py-8 first:pt-0 last:border-b-0 md:grid-cols-[1fr_240px] md:gap-8 md:py-10"
+                >
+                  <div className="flex flex-col">
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="upworthy-tag">{tag}</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        {a.campaigns?.category_name ?? a.category_slug}
+                      </span>
                     </div>
-                    {a.hero_image_url && (
-                      <div className="row-start-1 md:row-auto">
-                        <img src={a.hero_image_url} alt={a.headline}
-                          className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] md:aspect-square" />
-                      </div>
+                    <h3 className="font-display text-2xl font-black leading-[1.1] tracking-tight text-foreground transition-colors group-hover:text-primary md:text-3xl">
+                      {a.headline}
+                    </h3>
+                    {a.subheadline && (
+                      <p className="mt-3 line-clamp-2 text-base text-muted-foreground">{a.subheadline}</p>
                     )}
-                  </Link>
-                );
-              })}
-              {rest.length === 0 && (
-                <p className="py-16 text-center text-muted-foreground">No more stories yet — check back soon.</p>
-              )}
-            </div>
+                    <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      {a.author_name || "Moneyme Editorial"} · {a.read_time || "6 min read"}
+                    </p>
+                  </div>
+                  {a.hero_image_url && (
+                    <div className="row-start-1 md:row-auto">
+                      <img src={a.hero_image_url} alt={a.headline}
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] md:aspect-square" />
+                    </div>
+                  )}
+                </Link>
+              );
+            })}
+            {rest.length === 0 && (
+              <p className="py-16 text-center text-muted-foreground">No more stories yet — check back soon.</p>
+            )}
           </div>
         </div>
       </section>
