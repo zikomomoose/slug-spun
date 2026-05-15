@@ -9,7 +9,7 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const [{ data: cats, error: cErr }, { data: arts, error: aErr }] = await Promise.all([
           supabaseAdmin.from("campaigns").select("slug, updated_at"),
-          supabaseAdmin.from("articles").select("category_slug, article_slug, updated_at, published_date"),
+          supabaseAdmin.from("articles").select("category_slug, article_slug, updated_at, published_date").is("deleted_at", null),
         ]);
         if (cErr) return new Response(`Error: ${cErr.message}`, { status: 500 });
         if (aErr) return new Response(`Error: ${aErr.message}`, { status: 500 });
