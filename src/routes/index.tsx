@@ -36,20 +36,28 @@ type Row = {
   read_time: string | null;
   published_date: string | null;
   display_order: number;
-  campaigns: { category_name: string } | null;
+  campaigns?: { category_name: string } | null;
 };
 
 function Index() {
   const { data: articles } = useQuery({
     queryKey: ["home-articles"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("articles")
-        .select("id, article_slug, category_slug, headline, subheadline, hero_image_url, author_name, read_time, published_date, display_order, campaigns:category_slug(category_name)")
-        .order("display_order", { ascending: false })
-        .order("published_date", { ascending: false, nullsFirst: false });
-      if (error) throw error;
-      return (data ?? []) as unknown as Row[];
+      const [aRes, cRes] = await Promise.all([
+        supabase
+          .from("articles")
+          .select("id, article_slug, category_slug, headline, subheadline, hero_image_url, author_name, read_time, published_date, display_order")
+          .order("display_order", { ascending: false })
+          .order("published_date", { ascending: false, nullsFirst: false }),
+        supabase.from("campaigns").select("slug, category_name"),
+      ]);
+      if (aRes.error) throw aRes.error;
+      if (cRes.error) throw cRes.error;
+      const map = new Map((cRes.data ?? []).map((c) => [c.slug, c.category_name]));
+      return ((aRes.data ?? []) as Row[]).map((a) => ({
+        ...a,
+        campaigns: map.has(a.category_slug) ? { category_name: map.get(a.category_slug)! } : null,
+      }));
     },
   });
 
