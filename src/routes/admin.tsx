@@ -143,11 +143,40 @@ function AdminPage() {
   }
 
   async function removeArticle(id: string, headline: string) {
-    if (!confirm(`Delete article "${headline}"?`)) return;
+    if (!confirm(`Delete article "${headline}"? You can restore it from the Deleted Articles section.`)) return;
     try {
       await adminDeleteArticle({ data: { password, id } });
-      toast.success("Deleted");
+      toast.success("Moved to Deleted Articles");
       await refresh();
+      await loadDeleted();
+    } catch (e: any) { toast.error(e.message); }
+  }
+
+  const [deletedArticles, setDeletedArticles] = useState<any[]>([]);
+  const [showDeleted, setShowDeleted] = useState(false);
+
+  async function loadDeleted() {
+    try {
+      const res = await adminListDeletedArticles({ data: { password } });
+      setDeletedArticles(res.articles || []);
+    } catch (e: any) { toast.error(e.message); }
+  }
+
+  async function restoreArticle(id: string) {
+    try {
+      await adminRestoreArticle({ data: { password, id } });
+      toast.success("Restored");
+      await refresh();
+      await loadDeleted();
+    } catch (e: any) { toast.error(e.message); }
+  }
+
+  async function purgeArticle(id: string, headline: string) {
+    if (!confirm(`Permanently delete "${headline}"? This cannot be undone.`)) return;
+    try {
+      await adminPurgeArticle({ data: { password, id } });
+      toast.success("Permanently deleted");
+      await loadDeleted();
     } catch (e: any) { toast.error(e.message); }
   }
 
