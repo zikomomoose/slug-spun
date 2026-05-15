@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Check, ArrowRight, Calendar, Clock, Facebook, Twitter, MessageCircle, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { buildTrackedHref } from "@/lib/track-click";
+import { enhanceArticleHtml } from "@/lib/html-seo";
 
 type ComparisonRow = { provider: string; price?: string; best_for?: string; rating?: string };
 
@@ -53,12 +54,42 @@ export const Route = createFileRoute("/$slug/$article")({
       meta.push({ property: "og:image", content: image });
       meta.push({ name: "twitter:image", content: image });
     }
+    const published = a.published_date || a.created_at;
+    const articleLd = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: a.headline,
+      description,
+      image: image ? [image] : undefined,
+      datePublished: published,
+      dateModified: a.updated_at || published,
+      author: { "@type": "Person", name: a.author_name || "Moneyme Editorial" },
+      publisher: {
+        "@type": "Organization",
+        name: "Moneyme",
+        url: "https://moneyme.ink",
+      },
+      mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    };
+    const breadcrumbLd = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://moneyme.ink/" },
+        { "@type": "ListItem", position: 2, name: c?.category_name || params.slug, item: `https://moneyme.ink/${params.slug}` },
+        { "@type": "ListItem", position: 3, name: a.headline, item: url },
+      ],
+    };
     return {
       meta,
       links: [
         { rel: "canonical", href: url },
         { rel: "alternate", hrefLang: "en", href: url },
         { rel: "alternate", hrefLang: "x-default", href: url },
+      ],
+      scripts: [
+        { type: "application/ld+json", children: JSON.stringify(articleLd) },
+        { type: "application/ld+json", children: JSON.stringify(breadcrumbLd) },
       ],
     };
   },
@@ -163,7 +194,13 @@ function ArticlePage() {
       <SiteHeader />
       <ShareBar url={shareUrl} title={article!.headline} />
 
-      <article className="container mx-auto max-w-3xl px-4 pt-10 md:pt-16">
+      <div className="container mx-auto max-w-3xl px-4 pt-4">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          Affiliate disclosure: We may earn a commission from links on this page at no extra cost to you.
+        </p>
+      </div>
+
+      <article className="container mx-auto max-w-3xl px-4 pt-6 md:pt-10">
         <Link to="/$slug" params={{ slug }} className="upworthy-tag">
           {category?.category_name || slug}
         </Link>
@@ -190,19 +227,30 @@ function ArticlePage() {
 
       {article!.hero_image_url && (
         <div className="container mx-auto max-w-5xl px-4 pt-8 md:pt-12">
-          <img src={article!.hero_image_url} alt={article!.headline} className="aspect-[16/10] w-full object-cover" />
+          <img
+            src={article!.hero_image_url}
+            alt={article!.headline}
+            width={1600}
+            height={1000}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="aspect-[16/10] w-full object-cover"
+          />
         </div>
       )}
 
       <div className="px-4 py-12 md:py-16">
         {blogHtml ? (
           <div className="prose-editorial" dangerouslySetInnerHTML={{
-            __html: ctaLink
-              ? blogHtml.replaceAll(
-                  'href="#cta"',
-                  `href="${buildTrackedHref({ destination_url: ctaLink, category_slug: slug, article_slug: article!.article_slug, placement: "blog_inline", cta_label: ctaCopy })}" target="_blank" rel="noopener noreferrer sponsored"`,
-                )
-              : blogHtml,
+            __html: enhanceArticleHtml(
+              ctaLink
+                ? blogHtml.replaceAll(
+                    'href="#cta"',
+                    `href="${buildTrackedHref({ destination_url: ctaLink, category_slug: slug, article_slug: article!.article_slug, placement: "blog_inline", cta_label: ctaCopy })}" target="_blank" rel="noopener noreferrer sponsored"`,
+                  )
+                : blogHtml,
+            ),
           }} />
         ) : (
           <div className="prose-editorial"><p className="text-muted-foreground">No article content yet.</p></div>
