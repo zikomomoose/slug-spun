@@ -3,16 +3,19 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ThreeColumn } from "@/components/sidebars/ThreeColumn";
 
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
-    meta: [
-      { title: "Moneyme — Stories That Stop You Mid-Scroll" },
-      { name: "description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
-      { property: "og:title", content: "Moneyme — Stories That Stop You Mid-Scroll" },
-      { property: "og:description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
+  meta: [
+      { title: "Moneyme - Compare Health, Insurance, Home & Shopping" },
+      { name: "description", content: "Access expert buyer's guides and side-by-side comparisons. From top insurance plans to home services and shopping deals, find verified offers to save more." },
+      { property: "og:title", content: "Moneyme - Compare Health, Insurance, Home & Shopping" },
+      { property: "og:description", content: "Access expert buyer's guides and side-by-side comparisons. From top insurance plans to home services and shopping deals, find verified offers to save more." },
+      { property: "og:url", content: "https://moneyme.ink/" },
     ],
+    links: [{ rel: "canonical", href: "https://moneyme.ink/" }],
   }),
 });
 
