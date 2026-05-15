@@ -3,16 +3,19 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ThreeColumn } from "@/components/sidebars/ThreeColumn";
 
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
-    meta: [
-      { title: "Moneyme — Stories That Stop You Mid-Scroll" },
-      { name: "description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
-      { property: "og:title", content: "Moneyme — Stories That Stop You Mid-Scroll" },
-      { property: "og:description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
+  meta: [
+      { title: "Moneyme - Compare Health, Insurance, Home & Shopping" },
+      { name: "description", content: "Access expert buyer's guides and side-by-side comparisons. From top insurance plans to home services and shopping deals, find verified offers to save more." },
+      { property: "og:title", content: "Moneyme - Compare Health, Insurance, Home & Shopping" },
+      { property: "og:description", content: "Access expert buyer's guides and side-by-side comparisons. From top insurance plans to home services and shopping deals, find verified offers to save more." },
+      { property: "og:url", content: "https://moneyme.ink/" },
     ],
+    links: [{ rel: "canonical", href: "https://moneyme.ink/" }],
   }),
 });
 
@@ -76,6 +79,7 @@ function Index() {
             {featured.hero_image_url && (
               <div className="md:col-span-7">
                 <img src={featured.hero_image_url} alt={featured.headline}
+                  width={1200} height={900} loading="eager" decoding="async" fetchPriority="high"
                   className="aspect-[4/3] w-full object-cover md:aspect-[5/4]" />
               </div>
             )}
@@ -95,7 +99,7 @@ function Index() {
         </section>
       )}
 
-      <section className="container mx-auto max-w-3xl px-4 py-16 md:py-24">
+      <ThreeColumn isHome>
         <div className="mb-10 flex items-baseline justify-between border-b-2 border-foreground pb-3">
           <h2 className="font-display text-2xl font-black uppercase tracking-tight md:text-3xl">More Stories</h2>
           <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{rest.length} articles</span>
@@ -131,6 +135,7 @@ function Index() {
                 {a.hero_image_url && (
                   <div className="row-start-1 md:row-auto">
                     <img src={a.hero_image_url} alt={a.headline}
+                      width={480} height={480} loading="lazy" decoding="async"
                       className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] md:aspect-square" />
                   </div>
                 )}
@@ -141,7 +146,7 @@ function Index() {
             <p className="py-16 text-center text-muted-foreground">No more stories yet — check back soon.</p>
           )}
         </div>
-      </section>
+      </ThreeColumn>
 
       <SiteFooter />
     </div>
