@@ -176,7 +176,7 @@ function Index() {
                       <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                         Advertisement
                       </p>
-                      <AdSenseUnit slot="2640283428" />
+                      <AdSenseUnit slot="6295245951" format="fluid" layoutKey="-6t+ed+2i-1n-4w" />
                     </div>
                   )}
                 </div>
