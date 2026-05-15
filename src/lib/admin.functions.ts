@@ -211,6 +211,43 @@ export const adminDeleteArticle = createServerFn({ method: "POST" })
   .inputValidator((d: { password: string; id: string }) => d)
   .handler(async ({ data }) => {
     checkPassword(data.password);
+    const { error } = await supabaseAdmin
+      .from("articles")
+      .update({ deleted_at: new Date().toISOString() } as any)
+      .eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminListDeletedArticles = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const { data: rows, error } = await supabaseAdmin
+      .from("articles")
+      .select("id, article_slug, category_slug, headline, author_name, deleted_at, hero_image_url")
+      .not("deleted_at", "is", null)
+      .order("deleted_at", { ascending: false });
+    if (error) throw error;
+    return { articles: rows ?? [] };
+  });
+
+export const adminRestoreArticle = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string; id: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
+    const { error } = await supabaseAdmin
+      .from("articles")
+      .update({ deleted_at: null } as any)
+      .eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminPurgeArticle = createServerFn({ method: "POST" })
+  .inputValidator((d: { password: string; id: string }) => d)
+  .handler(async ({ data }) => {
+    checkPassword(data.password);
     const { error } = await supabaseAdmin.from("articles").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
