@@ -7,7 +7,6 @@ import { Check, ArrowRight, Calendar, Clock, Facebook, Twitter, MessageCircle, L
 import { toast } from "sonner";
 import { buildTrackedHref } from "@/lib/track-click";
 import { enhanceArticleHtml } from "@/lib/html-seo";
-import { ThreeColumn } from "@/components/sidebars/ThreeColumn";
 
 type ComparisonRow = { provider: string; price?: string; best_for?: string; rating?: string };
 
@@ -241,95 +240,93 @@ function ArticlePage() {
         </div>
       )}
 
-      <ThreeColumn>
-        <div className="py-12 md:py-16">
-          {blogHtml ? (
-            <div className="prose-editorial" dangerouslySetInnerHTML={{
-              __html: enhanceArticleHtml(
-                ctaLink
-                  ? blogHtml.replaceAll(
-                      'href="#cta"',
-                      `href="${buildTrackedHref({ destination_url: ctaLink, category_slug: slug, article_slug: article!.article_slug, placement: "blog_inline", cta_label: ctaCopy })}" target="_blank" rel="noopener noreferrer sponsored"`,
-                    )
-                  : blogHtml,
-              ),
-            }} />
-          ) : (
-            <div className="prose-editorial"><p className="text-muted-foreground">No article content yet.</p></div>
-          )}
-
-          {ctaLink && (
-            <div className="mx-auto mt-10 max-w-[700px]">
-              <a
-                href={buildTrackedHref({
-                  destination_url: ctaLink,
-                  category_slug: slug,
-                  article_slug: article!.article_slug,
-                  cta_label: ctaCopy,
-                  placement: "article_primary",
-                })}
-                target="_blank"
-                rel="noopener noreferrer sponsored"
-                className="block w-full border-[3px] border-foreground bg-primary px-6 py-5 text-center font-display text-lg font-extrabold uppercase tracking-wider text-primary-foreground shadow-[6px_6px_0_0_var(--color-foreground)] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_0_var(--color-foreground)]">
-                {ctaCopy} →
-              </a>
-            </div>
-          )}
-        </div>
-
-        {rows.length > 0 && (
-          <section className="pb-12">
-            <div className="border-y-4 border-foreground py-3">
-              <p className="upworthy-tag">Featured Deals</p>
-            </div>
-            <h2 className="mt-6 font-display text-3xl font-black uppercase tracking-tight md:text-4xl">Top picks, side by side.</h2>
-
-            <div className="mt-8 overflow-hidden border-2 border-foreground">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-foreground text-xs uppercase tracking-wider text-background">
-                    <tr>
-                      <th className="px-6 py-4">Provider</th>
-                      <th className="px-6 py-4">Price</th>
-                      <th className="px-6 py-4">Best For</th>
-                      <th className="px-6 py-4">Verified</th>
-                      <th className="px-6 py-4 text-right">Rating</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y-2 divide-foreground/10">
-                    {rows.map((row, i) => (
-                      <tr key={`${row.provider}-${i}`} className="bg-background transition-colors hover:bg-secondary">
-                        <td className="px-6 py-5 font-display text-base font-extrabold">{row.provider}</td>
-                        <td className="px-6 py-5">{row.price ?? "—"}</td>
-                        <td className="px-6 py-5 text-muted-foreground">{row.best_for ?? "—"}</td>
-                        <td className="px-6 py-5"><Check className="h-5 w-5 text-primary" /></td>
-                        <td className="px-6 py-5 text-right font-bold">{row.rating ? `${row.rating} ★` : "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
+      <div className="px-4 py-12 md:py-16">
+        {blogHtml ? (
+          <div className="prose-editorial" dangerouslySetInnerHTML={{
+            __html: enhanceArticleHtml(
+              ctaLink
+                ? blogHtml.replaceAll(
+                    'href="#cta"',
+                    `href="${buildTrackedHref({ destination_url: ctaLink, category_slug: slug, article_slug: article!.article_slug, placement: "blog_inline", cta_label: ctaCopy })}" target="_blank" rel="noopener noreferrer sponsored"`,
+                  )
+                : blogHtml,
+            ),
+          }} />
+        ) : (
+          <div className="prose-editorial"><p className="text-muted-foreground">No article content yet.</p></div>
         )}
 
-        <section className="pb-16">
-          <div className="border-t-2 border-foreground pt-8">
-            <p className="upworthy-tag">About the author</p>
-            <div className="mt-4 flex items-start gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-extrabold text-background">
-                {author.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
-              </div>
-              <div>
-                <p className="font-display text-lg font-extrabold text-foreground">{author}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {author} writes for Moneyme on {category?.category_name || "consumer finance"}, vetting offers and comparing providers so readers can choose with confidence.
-                </p>
-              </div>
+        {ctaLink && (
+          <div className="mx-auto mt-10 max-w-[700px]">
+            <a
+              href={buildTrackedHref({
+                destination_url: ctaLink,
+                category_slug: slug,
+                article_slug: article!.article_slug,
+                cta_label: ctaCopy,
+                placement: "article_primary",
+              })}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              className="block w-full border-[3px] border-foreground bg-primary px-6 py-5 text-center font-display text-lg font-extrabold uppercase tracking-wider text-primary-foreground shadow-[6px_6px_0_0_var(--color-foreground)] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_0_var(--color-foreground)]">
+              {ctaCopy} →
+            </a>
+          </div>
+        )}
+      </div>
+
+      {rows.length > 0 && (
+        <section className="container mx-auto max-w-5xl px-4 pb-20">
+          <div className="border-y-4 border-foreground py-3">
+            <p className="upworthy-tag">Featured Deals</p>
+          </div>
+          <h2 className="mt-6 font-display text-3xl font-black uppercase tracking-tight md:text-4xl">Top picks, side by side.</h2>
+
+          <div className="mt-8 overflow-hidden border-2 border-foreground">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-foreground text-xs uppercase tracking-wider text-background">
+                  <tr>
+                    <th className="px-6 py-4">Provider</th>
+                    <th className="px-6 py-4">Price</th>
+                    <th className="px-6 py-4">Best For</th>
+                    <th className="px-6 py-4">Verified</th>
+                    <th className="px-6 py-4 text-right">Rating</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y-2 divide-foreground/10">
+                  {rows.map((row, i) => (
+                    <tr key={`${row.provider}-${i}`} className="bg-background transition-colors hover:bg-secondary">
+                      <td className="px-6 py-5 font-display text-base font-extrabold">{row.provider}</td>
+                      <td className="px-6 py-5">{row.price ?? "—"}</td>
+                      <td className="px-6 py-5 text-muted-foreground">{row.best_for ?? "—"}</td>
+                      <td className="px-6 py-5"><Check className="h-5 w-5 text-primary" /></td>
+                      <td className="px-6 py-5 text-right font-bold">{row.rating ? `${row.rating} ★` : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
-      </ThreeColumn>
+      )}
+
+      <section className="container mx-auto max-w-3xl px-4 pb-16">
+        <div className="border-t-2 border-foreground pt-8">
+          <p className="upworthy-tag">About the author</p>
+          <div className="mt-4 flex items-start gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-extrabold text-background">
+              {author.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
+            </div>
+            <div>
+              <p className="font-display text-lg font-extrabold text-foreground">{author}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {author} writes for Moneyme on {category?.category_name || "consumer finance"}, vetting offers and comparing providers so readers can choose with confidence.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <SiteFooter />
 
