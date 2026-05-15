@@ -16,6 +16,7 @@ import {
   adminUpsertArticle,
   adminDeleteArticle,
   adminGenerateCampaignContent,
+  adminExportClicksCsv,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
@@ -38,6 +39,7 @@ function AdminPage() {
   const [campaigns, setCampaigns] = useState<any[]>([]);
   const [articles, setArticles] = useState<any[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
+  const [clicks, setClicks] = useState<any[]>([]);
   const [editingCampaign, setEditingCampaign] = useState<any | null>(null);
   const [editingArticle, setEditingArticle] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
@@ -59,6 +61,7 @@ function AdminPage() {
       setCampaigns(res.campaigns || []);
       setArticles(res.articles || []);
       setLeads(res.leads || []);
+      setClicks(res.clicks || []);
       setAuthed(true);
       sessionStorage.setItem(STORAGE_KEY, pw);
     } catch {
@@ -74,6 +77,7 @@ function AdminPage() {
     setCampaigns(res.campaigns || []);
     setArticles(res.articles || []);
     setLeads(res.leads || []);
+    setClicks(res.clicks || []);
   }
 
   function parseJsonField(v: any, fallback: any) {
