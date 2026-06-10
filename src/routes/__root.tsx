@@ -74,6 +74,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "google-site-verification", content: "4uedwoIpZ2kk7Z8UH94jxLfn00xM2yN_QVK8O9OMFzg" },
+      { name: "google-site-verification", content: "0q7EdQqrr3TSphWujrsGDCkTTzrV5y-xOAUupA" },
       { title: "MoneyMe || Smart Comparisons for Health & Wealth" },
       { name: "description", content: "Editorial buyer's guides, verified offers and side-by-side comparisons across health, insurance, home services and shopping." },
       { name: "author", content: "Moneyme" },
