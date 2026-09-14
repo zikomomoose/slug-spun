@@ -59,9 +59,27 @@ Rules:
   try {
     return JSON.parse(cleaned);
   } catch {
-    const m = cleaned.match(/\{[\s\S]*\}/);
-    if (!m) throw new Error("AI returned invalid JSON");
-    return JSON.parse(m[0]);
+    try {
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      if (m) return JSON.parse(m[0]);
+    } catch {
+      /* fall through to salvage */
+    }
+    const field = (k: string) => {
+      const m = cleaned.match(new RegExp(`"${k}"\\s*:\\s*"([\\s\\S]*?)"\\s*,\\s*"`));
+      return m ? m[1].replace(/\\"/g, '"').replace(/\\n/g, " ") : "";
+    };
+    const bodyMatch = cleaned.match(/"blog_content"\s*:\s*"([\s\S]*)"\s*\}?\s*$/);
+    if (!bodyMatch) throw new Error("AI returned invalid JSON");
+    const body = bodyMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/"\s*\}\s*$/, "");
+    return {
+      subheadline: field("subheadline"),
+      meta_title: field("meta_title"),
+      seo_description: field("seo_description"),
+      author_name: field("author_name") || "Moneyme Editorial",
+      read_time: field("read_time") || "7 min read",
+      blog_content: body,
+    };
   }
 }
 
