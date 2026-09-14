@@ -45,6 +45,7 @@ Rules:
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
       model: "google/gemini-2.5-flash",
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: "You output only valid JSON." },
         { role: "user", content: prompt },
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/api/public/seed-articles")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const body = (await request.json()) as { token?: string; start?: number; count?: number };
+        const body = (await request.json()) as { token?: string; start?: number; count?: number; onlyMissing?: boolean };
         if (body.token !== SEED_TOKEN) return new Response("Unauthorized", { status: 401 });
         const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) return new Response("No API key", { status: 500 });
@@ -76,7 +77,12 @@ export const Route = createFileRoute("/api/public/seed-articles")({
 
         const start = body.start ?? 0;
         const count = body.count ?? 5;
-        const batch = SEED_TOPICS.slice(start, start + count);
+        let batch = SEED_TOPICS.slice(start, start + count);
+        if (body.onlyMissing) {
+          const { data: existing } = await supabaseAdmin.from("articles").select("category_slug, article_slug");
+          const have = new Set((existing ?? []).map((r) => `${r.category_slug}/${r.article_slug}`));
+          batch = batch.filter((t) => !have.has(`${t.category_slug}/${t.article_slug}`));
+        }
         const results: Array<{ slug: string; ok: boolean; error?: string }> = [];
 
         await Promise.all(
