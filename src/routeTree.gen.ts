@@ -16,6 +16,7 @@ import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminPreviewRouteImport } from './routes/admin.preview'
 import { Route as SlugArticleRouteImport } from './routes/$slug.$article'
+import { Route as ApiPublicSeedArticlesRouteImport } from './routes/api/public/seed-articles'
 import { Route as ApiPublicGoRouteImport } from './routes/api/public/go'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -53,6 +54,11 @@ const SlugArticleRoute = SlugArticleRouteImport.update({
   path: '/$article',
   getParentRoute: () => SlugRoute,
 } as any)
+const ApiPublicSeedArticlesRoute = ApiPublicSeedArticlesRouteImport.update({
+  id: '/api/public/seed-articles',
+  path: '/api/public/seed-articles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicGoRoute = ApiPublicGoRouteImport.update({
   id: '/api/public/go',
   path: '/api/public/go',
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
   '/api/public/go': typeof ApiPublicGoRoute
+  '/api/public/seed-articles': typeof ApiPublicSeedArticlesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
   '/api/public/go': typeof ApiPublicGoRoute
+  '/api/public/seed-articles': typeof ApiPublicSeedArticlesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/$slug/$article': typeof SlugArticleRoute
   '/admin/preview': typeof AdminPreviewRoute
   '/api/public/go': typeof ApiPublicGoRoute
+  '/api/public/seed-articles': typeof ApiPublicSeedArticlesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/$slug/$article'
     | '/admin/preview'
     | '/api/public/go'
+    | '/api/public/seed-articles'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/$slug/$article'
     | '/admin/preview'
     | '/api/public/go'
+    | '/api/public/seed-articles'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/$slug/$article'
     | '/admin/preview'
     | '/api/public/go'
+    | '/api/public/seed-articles'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicGoRoute: typeof ApiPublicGoRoute
+  ApiPublicSeedArticlesRoute: typeof ApiPublicSeedArticlesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -183,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SlugArticleRouteImport
       parentRoute: typeof SlugRoute
     }
+    '/api/public/seed-articles': {
+      id: '/api/public/seed-articles'
+      path: '/api/public/seed-articles'
+      fullPath: '/api/public/seed-articles'
+      preLoaderRoute: typeof ApiPublicSeedArticlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/go': {
       id: '/api/public/go'
       path: '/api/public/go'
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicGoRoute: ApiPublicGoRoute,
+  ApiPublicSeedArticlesRoute: ApiPublicSeedArticlesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
