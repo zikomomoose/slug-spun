@@ -69,7 +69,11 @@ export const Route = createFileRoute("/$slug")({
       <SiteFooter />
     </div>
   ),
-  errorComponent: ({ error }) => <div className="p-8 text-center text-destructive">{error.message}</div>,
+  errorComponent: ({ error }) => (
+    <div className="p-8 text-center text-destructive">
+      {error instanceof Error ? error.message : "This category could not be loaded."}
+    </div>
+  ),
 });
 
 const TRENDING_TAGS = ["TRENDING", "VIRAL", "MUST READ", "EDITOR'S PICK", "BREAKING"] as const;

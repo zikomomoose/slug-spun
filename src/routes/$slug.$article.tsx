@@ -96,7 +96,9 @@ export const Route = createFileRoute("/$slug/$article")({
   component: ArticlePage,
   notFoundComponent: NotFoundPage,
   errorComponent: ({ error }) => (
-    <div className="p-8 text-center text-destructive">{error.message}</div>
+    <div className="p-8 text-center text-destructive">
+      {error instanceof Error ? error.message : "This article could not be loaded."}
+    </div>
   ),
 });
 
