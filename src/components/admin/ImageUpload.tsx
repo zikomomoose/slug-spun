@@ -7,12 +7,10 @@ import { adminUploadImage } from "@/lib/admin.functions";
 export function ImageUpload({
   label,
   value,
-  password,
   onChange,
 }: {
   label: string;
   value: string;
-  password: string;
   onChange: (url: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +33,7 @@ export function ImageUpload({
         r.readAsDataURL(file);
       });
       const out = await adminUploadImage({
-        data: { password, filename: file.name, contentType: file.type || "image/jpeg", dataBase64 },
+        data: { filename: file.name, contentType: file.type || "image/jpeg", dataBase64 },
       });
       onChange(out.url);
       toast.success("Image uploaded");

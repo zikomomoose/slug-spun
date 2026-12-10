@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,7 +10,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CATEGORY_OPTIONS } from "@/lib/categories";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import {
-  adminLogin,
   adminListData,
   adminUpsertCampaign,
   adminDeleteCampaign,
@@ -26,8 +26,6 @@ import {
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
 
-const STORAGE_KEY = "moneyme_admin_pw";
-
 function slugify(s: string) {
   return s
     .toLowerCase()
@@ -39,46 +37,101 @@ function slugify(s: string) {
 }
 
 function AdminPage() {
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [authed, setAuthed] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+
+  useEffect(() => {
+    sessionStorage.removeItem("moneyme_admin_pw");
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserId(session?.user.id ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSigningIn(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) throw error;
+    } catch {
+      toast.error("Could not sign in. Check your email and password and try again.");
+    } finally {
+      setPassword("");
+      setSigningIn(false);
+    }
+  }
+
+  async function signOut() {
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    } catch {
+      toast.error("Could not sign out. Try again.");
+    }
+  }
+
+  if (userId) return <AdminDashboard key={userId} signOut={signOut} />;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      <div className="container mx-auto max-w-md px-4 py-20">
+        <h1 className="mb-4 font-serif text-3xl">Admin Access</h1>
+        {userId === undefined ? (
+          <p role="status">Checking your session…</p>
+        ) : (
+          <form className="flex flex-col gap-4" onSubmit={signIn}>
+            <label className="grid gap-1">
+              Email
+              <Input type="email" autoComplete="username" value={email}
+                onChange={(event) => setEmail(event.target.value)} required />
+            </label>
+            <label className="grid gap-1">
+              Password
+              <Input type="password" autoComplete="current-password" value={password}
+                onChange={(event) => setPassword(event.target.value)} required />
+            </label>
+            <Button disabled={signingIn} type="submit">
+              {signingIn ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AdminDashboard({ signOut }: { signOut: () => Promise<void> }) {
+  const [access, setAccess] = useState<"checking" | "ready" | "failed">("checking");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [campaigns, setCampaigns] = useState<any[]>([]);
   const [articles, setArticles] = useState<any[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
   const [clicks, setClicks] = useState<any[]>([]);
   const [editingCampaign, setEditingCampaign] = useState<any | null>(null);
   const [editingArticle, setEditingArticle] = useState<any | null>(null);
-  const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
-    const stored = typeof window !== "undefined" ? sessionStorage.getItem(STORAGE_KEY) : null;
-    if (stored) {
-      setPassword(stored);
-      void tryLogin(stored, true);
-    }
-  }, []);
-
-  async function tryLogin(pw: string, silent = false) {
-    setLoading(true);
-    try {
-      await adminLogin({ data: { password: pw } });
-      const res = await adminListData({ data: { password: pw } });
-      setCampaigns(res.campaigns || []);
-      setArticles(res.articles || []);
-      setLeads(res.leads || []);
-      setClicks(res.clicks || []);
-      setAuthed(true);
-      sessionStorage.setItem(STORAGE_KEY, pw);
-    } catch {
-      if (!silent) toast.error("Invalid password");
-      sessionStorage.removeItem(STORAGE_KEY);
-    } finally {
-      setLoading(false);
-    }
-  }
+    let active = true;
+    void adminListData().then((res) => {
+      if (!active) return;
+      setCampaigns(res.campaigns ?? []);
+      setArticles(res.articles ?? []);
+      setLeads(res.leads ?? []);
+      setClicks(res.clicks ?? []);
+      setAccess("ready");
+    }).catch(() => {
+      if (active) setAccess("failed");
+    });
+    return () => { active = false; };
+  }, [loadAttempt]);
 
   async function refresh() {
-    const res = await adminListData({ data: { password } });
+    const res = await adminListData();
     setCampaigns(res.campaigns || []);
     setArticles(res.articles || []);
     setLeads(res.leads || []);
@@ -105,7 +158,7 @@ function AdminPage() {
       if (!payload.slug) throw new Error("Please select a category (slug)");
       if (!payload.headline) throw new Error("Headline is required");
       if (!payload.category_name) throw new Error("Subcategory is required");
-      await adminUpsertCampaign({ data: { password, campaign: payload, isNew: !!c.__isNew } });
+      await adminUpsertCampaign({ data: { campaign: payload, isNew: !!c.__isNew } });
       toast.success("Category saved");
       setEditingCampaign(null);
       await refresh();
@@ -117,7 +170,7 @@ function AdminPage() {
   async function removeCampaign(slug: string) {
     if (!confirm(`Delete category "${slug}" and ALL its articles?`)) return;
     try {
-      await adminDeleteCampaign({ data: { password, slug } });
+      await adminDeleteCampaign({ data: { slug } });
       toast.success("Deleted");
       await refresh();
     } catch (e: any) { toast.error(e.message); }
@@ -133,7 +186,7 @@ function AdminPage() {
       if (!payload.category_slug) throw new Error("Category is required");
       if (!payload.article_slug) throw new Error("Article URL slug is required");
       if (!payload.headline) throw new Error("Headline is required");
-      await adminUpsertArticle({ data: { password, article: payload, isNew: !!a.__isNew } });
+      await adminUpsertArticle({ data: { article: payload, isNew: !!a.__isNew } });
       toast.success("Article saved");
       setEditingArticle(null);
       await refresh();
@@ -145,7 +198,7 @@ function AdminPage() {
   async function removeArticle(id: string, headline: string) {
     if (!confirm(`Delete article "${headline}"? You can restore it from the Deleted Articles section.`)) return;
     try {
-      await adminDeleteArticle({ data: { password, id } });
+      await adminDeleteArticle({ data: { id } });
       toast.success("Moved to Deleted Articles");
       await refresh();
       await loadDeleted();
@@ -157,14 +210,14 @@ function AdminPage() {
 
   async function loadDeleted() {
     try {
-      const res = await adminListDeletedArticles({ data: { password } });
+      const res = await adminListDeletedArticles();
       setDeletedArticles(res.articles || []);
     } catch (e: any) { toast.error(e.message); }
   }
 
   async function restoreArticle(id: string) {
     try {
-      await adminRestoreArticle({ data: { password, id } });
+      await adminRestoreArticle({ data: { id } });
       toast.success("Restored");
       await refresh();
       await loadDeleted();
@@ -174,24 +227,29 @@ function AdminPage() {
   async function purgeArticle(id: string, headline: string) {
     if (!confirm(`Permanently delete "${headline}"? This cannot be undone.`)) return;
     try {
-      await adminPurgeArticle({ data: { password, id } });
+      await adminPurgeArticle({ data: { id } });
       toast.success("Permanently deleted");
       await loadDeleted();
     } catch (e: any) { toast.error(e.message); }
   }
 
-  if (!authed) {
+  if (access !== "ready") {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
         <div className="container mx-auto flex max-w-md flex-col gap-4 px-4 py-20">
           <h1 className="font-serif text-3xl">Admin Access</h1>
-          <Input type="password" placeholder="Password" value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && tryLogin(password)} />
-          <Button disabled={loading || !password} onClick={() => tryLogin(password)}>
-            {loading ? "Checking..." : "Sign in"}
-          </Button>
+          <p role="status">{access === "checking"
+            ? "Checking admin access…"
+            : "Could not load the dashboard. Check that your account has the admin role."}</p>
+          {access === "failed" && (
+            <>
+              <Button onClick={() => { setAccess("checking"); setLoadAttempt((attempt) => attempt + 1); }}>
+                Retry
+              </Button>
+              <Button variant="outline" onClick={() => void signOut()}>Sign out</Button>
+            </>
+          )}
         </div>
       </div>
     );
@@ -205,7 +263,7 @@ function AdminPage() {
       <div className="container mx-auto px-4 py-10">
         <div className="mb-8 flex items-center justify-between">
           <h1 className="font-serif text-3xl">Admin</h1>
-          <Button variant="outline" onClick={() => { sessionStorage.removeItem(STORAGE_KEY); setAuthed(false); setPassword(""); }}>
+          <Button variant="outline" onClick={() => void signOut()}>
             Sign out
           </Button>
         </div>
@@ -331,7 +389,7 @@ function AdminPage() {
           )}
         </section>
 
-        <ClicksPanel clicks={clicks} campaigns={campaigns} password={password} />
+        <ClicksPanel clicks={clicks} campaigns={campaigns} />
 
         <section>
           <h2 className="mb-4 text-xl font-semibold">Leads ({leads.length})</h2>
@@ -362,7 +420,6 @@ function AdminPage() {
         <CampaignModal
           editing={editingCampaign}
           setEditing={setEditingCampaign}
-          password={password}
           onSave={saveCampaign}
         />
       )}
@@ -371,7 +428,6 @@ function AdminPage() {
         <ArticleModal
           editing={editingArticle}
           setEditing={setEditingArticle}
-          password={password}
           generating={generating}
           setGenerating={setGenerating}
           campaigns={campaigns}
@@ -383,7 +439,7 @@ function AdminPage() {
   );
 }
 
-function CampaignModal({ editing, setEditing, password, onSave }: any) {
+function CampaignModal({ editing, setEditing, onSave }: any) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setEditing(null)}>
       <Card className="max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
@@ -424,9 +480,9 @@ function CampaignModal({ editing, setEditing, password, onSave }: any) {
             </label>
           ))}
 
-          <ImageUpload label="Featured image (hub hero)" value={editing.hero_image_url ?? ""} password={password}
+          <ImageUpload label="Featured image (hub hero)" value={editing.hero_image_url ?? ""}
             onChange={(url) => setEditing({ ...editing, hero_image_url: url })} />
-          <ImageUpload label="OG / social share image (recommended 1200 × 630 px)" value={editing.og_image_url ?? ""} password={password}
+          <ImageUpload label="OG / social share image (recommended 1200 × 630 px)" value={editing.og_image_url ?? ""}
             onChange={(url) => setEditing({ ...editing, og_image_url: url })} />
 
           <label className="flex flex-col gap-1 text-sm">
@@ -456,7 +512,7 @@ function CampaignModal({ editing, setEditing, password, onSave }: any) {
   );
 }
 
-function ArticleModal({ editing, setEditing, password, generating, setGenerating, campaigns, onSave, refresh }: any) {
+function ArticleModal({ editing, setEditing, generating, setGenerating, campaigns, onSave, refresh }: any) {
   const parentCampaign = campaigns.find((c: any) => c.slug === editing.category_slug);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setEditing(null)}>
@@ -501,9 +557,9 @@ function ArticleModal({ editing, setEditing, password, generating, setGenerating
             </label>
           ))}
 
-          <ImageUpload label="Featured image" value={editing.hero_image_url ?? ""} password={password}
+          <ImageUpload label="Featured image" value={editing.hero_image_url ?? ""}
             onChange={(url) => setEditing({ ...editing, hero_image_url: url })} />
-          <ImageUpload label="OG / social share image (recommended 1200 × 630 px)" value={editing.og_image_url ?? ""} password={password}
+          <ImageUpload label="OG / social share image (recommended 1200 × 630 px)" value={editing.og_image_url ?? ""}
             onChange={(url) => setEditing({ ...editing, og_image_url: url })} />
 
           <label className="flex flex-col gap-1 text-sm">
@@ -533,7 +589,6 @@ function ArticleModal({ editing, setEditing, password, generating, setGenerating
                   try {
                     const out = await adminGenerateCampaignContent({
                       data: {
-                        password,
                         slug: editing.category_slug,
                         category_name: parentCampaign.category_name,
                         headline: editing.headline,
@@ -550,7 +605,6 @@ function ArticleModal({ editing, setEditing, password, generating, setGenerating
                       try {
                         await adminUpsertCampaign({
                           data: {
-                            password,
                             campaign: {
                               ...parentCampaign,
                               partner_logos: out.partner_logos ?? parentCampaign.partner_logos ?? [],
@@ -598,7 +652,7 @@ function ArticleModal({ editing, setEditing, password, generating, setGenerating
   );
 }
 
-function ClicksPanel({ clicks: initialClicks, campaigns, password }: { clicks: any[]; campaigns: any[]; password: string }) {
+function ClicksPanel({ clicks: initialClicks, campaigns }: { clicks: any[]; campaigns: any[] }) {
   const [clicks, setClicks] = useState<any[]>(initialClicks);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -615,13 +669,13 @@ function ClicksPanel({ clicks: initialClicks, campaigns, password }: { clicks: a
     setStatus("loading");
     setError(null);
     try {
-      const res = await adminListClicks({ data: { password, days: 30 } });
+      const res = await adminListClicks({ data: { days: 30 } });
       setClicks(res.clicks);
       setWindowRange(res.window);
       setLastUpdated(res.fetchedAt);
       setStatus("ready");
     } catch (e: any) {
-      setError(e?.message || "Failed to load clicks. Check admin password / RLS.");
+      setError(e?.message || "Failed to load clicks.");
       setStatus("error");
     }
   }
@@ -637,7 +691,7 @@ function ClicksPanel({ clicks: initialClicks, campaigns, password }: { clicks: a
     if (!confirm("Insert ~10 sample affiliate_clicks rows? They will be tagged [SAMPLE] in cta_label so you can find/delete them later.")) return;
     setSeeding(true);
     try {
-      const res = await adminInsertSampleClicks({ data: { password } });
+      const res = await adminInsertSampleClicks();
       toast.success(`Inserted ${res.inserted} sample rows`);
       await reload();
     } catch (e: any) {
@@ -677,7 +731,6 @@ function ClicksPanel({ clicks: initialClicks, campaigns, password }: { clicks: a
     try {
       const res = await adminExportClicksCsv({
         data: {
-          password,
           from: from ? new Date(from).toISOString() : null,
           to: to ? new Date(to + "T23:59:59").toISOString() : null,
           category_slug: filterCategory || null,
@@ -735,7 +788,7 @@ function ClicksPanel({ clicks: initialClicks, campaigns, password }: { clicks: a
           <p className="font-semibold text-destructive">Couldn't load affiliate clicks</p>
           <p className="mt-1 text-xs text-muted-foreground">{error}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            This usually means the admin password expired, the server function failed, or RLS is blocking the read.
+            This usually means the admin session expired, the server function failed, or RLS is blocking the read.
           </p>
           <Button size="sm" variant="outline" className="mt-3" onClick={reload}>Try again</Button>
         </Card>

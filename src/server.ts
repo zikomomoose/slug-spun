@@ -68,6 +68,12 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Retire the old public API explicitly instead of routing it through SSR.
+    const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
+    if (pathname === "/api/public/seed-articles") {
+      return new Response(null, { status: 410 });
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
