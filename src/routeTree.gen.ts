@@ -9,30 +9,19 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminPreviewRouteImport } from './routes/admin.preview'
+import { Route as SlugRouteImport } from './routes/$slug'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SlugArticleRouteImport } from './routes/$slug.$article'
-import { Route as ApiPublicSeedArticlesRouteImport } from './routes/api/public/seed-articles'
-import { Route as ApiPublicMeekdotApiRouteImport } from './routes/api/public/meekdot-api'
+import { Route as AdminPreviewRouteImport } from './routes/admin.preview'
 import { Route as ApiPublicGoRouteImport } from './routes/api/public/go'
+import { Route as ApiPublicMeekdotApiRouteImport } from './routes/api/public/meekdot-api'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RssDotxmlRoute = RssDotxmlRouteImport.update({
-  id: '/rss.xml',
-  path: '/rss.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SlugRoute = SlugRouteImport.update({
@@ -40,34 +29,39 @@ const SlugRoute = SlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminPreviewRoute = AdminPreviewRouteImport.update({
-  id: '/preview',
-  path: '/preview',
-  getParentRoute: () => AdminRoute,
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SlugArticleRoute = SlugArticleRouteImport.update({
   id: '/$article',
   path: '/$article',
   getParentRoute: () => SlugRoute,
 } as any)
-const ApiPublicSeedArticlesRoute = ApiPublicSeedArticlesRouteImport.update({
-  id: '/api/public/seed-articles',
-  path: '/api/public/seed-articles',
+const AdminPreviewRoute = AdminPreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiPublicGoRoute = ApiPublicGoRouteImport.update({
+  id: '/api/public/go',
+  path: '/api/public/go',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMeekdotApiRoute = ApiPublicMeekdotApiRouteImport.update({
   id: '/api/public/meekdot-api',
   path: '/api/public/meekdot-api',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicGoRoute = ApiPublicGoRouteImport.update({
-  id: '/api/public/go',
-  path: '/api/public/go',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -81,7 +75,6 @@ export interface FileRoutesByFullPath {
   '/admin/preview': typeof AdminPreviewRoute
   '/api/public/go': typeof ApiPublicGoRoute
   '/api/public/meekdot-api': typeof ApiPublicMeekdotApiRoute
-  '/api/public/seed-articles': typeof ApiPublicSeedArticlesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -93,7 +86,6 @@ export interface FileRoutesByTo {
   '/admin/preview': typeof AdminPreviewRoute
   '/api/public/go': typeof ApiPublicGoRoute
   '/api/public/meekdot-api': typeof ApiPublicMeekdotApiRoute
-  '/api/public/seed-articles': typeof ApiPublicSeedArticlesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,7 +98,6 @@ export interface FileRoutesById {
   '/admin/preview': typeof AdminPreviewRoute
   '/api/public/go': typeof ApiPublicGoRoute
   '/api/public/meekdot-api': typeof ApiPublicMeekdotApiRoute
-  '/api/public/seed-articles': typeof ApiPublicSeedArticlesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -120,7 +111,6 @@ export interface FileRouteTypes {
     | '/admin/preview'
     | '/api/public/go'
     | '/api/public/meekdot-api'
-    | '/api/public/seed-articles'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -132,7 +122,6 @@ export interface FileRouteTypes {
     | '/admin/preview'
     | '/api/public/go'
     | '/api/public/meekdot-api'
-    | '/api/public/seed-articles'
   id:
     | '__root__'
     | '/'
@@ -144,7 +133,6 @@ export interface FileRouteTypes {
     | '/admin/preview'
     | '/api/public/go'
     | '/api/public/meekdot-api'
-    | '/api/public/seed-articles'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -155,30 +143,15 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicGoRoute: typeof ApiPublicGoRoute
   ApiPublicMeekdotApiRoute: typeof ApiPublicMeekdotApiRoute
-  ApiPublicSeedArticlesRoute: typeof ApiPublicSeedArticlesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rss.xml': {
-      id: '/rss.xml'
-      path: '/rss.xml'
-      fullPath: '/rss.xml'
-      preLoaderRoute: typeof RssDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$slug': {
@@ -188,19 +161,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/preview': {
-      id: '/admin/preview'
-      path: '/preview'
-      fullPath: '/admin/preview'
-      preLoaderRoute: typeof AdminPreviewRouteImport
-      parentRoute: typeof AdminRoute
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/$slug/$article': {
       id: '/$slug/$article'
@@ -209,11 +189,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SlugArticleRouteImport
       parentRoute: typeof SlugRoute
     }
-    '/api/public/seed-articles': {
-      id: '/api/public/seed-articles'
-      path: '/api/public/seed-articles'
-      fullPath: '/api/public/seed-articles'
-      preLoaderRoute: typeof ApiPublicSeedArticlesRouteImport
+    '/admin/preview': {
+      id: '/admin/preview'
+      path: '/preview'
+      fullPath: '/admin/preview'
+      preLoaderRoute: typeof AdminPreviewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/public/go': {
+      id: '/api/public/go'
+      path: '/api/public/go'
+      fullPath: '/api/public/go'
+      preLoaderRoute: typeof ApiPublicGoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/meekdot-api': {
@@ -221,13 +208,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/meekdot-api'
       fullPath: '/api/public/meekdot-api'
       preLoaderRoute: typeof ApiPublicMeekdotApiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/go': {
-      id: '/api/public/go'
-      path: '/api/public/go'
-      fullPath: '/api/public/go'
-      preLoaderRoute: typeof ApiPublicGoRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -261,7 +241,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicGoRoute: ApiPublicGoRoute,
   ApiPublicMeekdotApiRoute: ApiPublicMeekdotApiRoute,
-  ApiPublicSeedArticlesRoute: ApiPublicSeedArticlesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

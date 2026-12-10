@@ -1,29 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-
-function checkPassword(password: string) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) throw new Error("Admin password not configured");
-  if (password !== expected) throw new Error("Invalid password");
-}
-
-export const adminLogin = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
-    return { ok: true };
-  });
+import { requireAdmin } from "@/integrations/supabase/admin-middleware";
 
 export const adminListData = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
+  .middleware([requireAdmin])
+  .handler(async ({ context: { supabase } }) => {
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const [campaigns, articles, leads, clicks] = await Promise.all([
-      supabaseAdmin.from("campaigns").select("*").order("slug"),
-      supabaseAdmin.from("articles").select("*").is("deleted_at", null).order("display_order", { ascending: false }),
-      supabaseAdmin.from("leads").select("*").order("created_at", { ascending: false }).limit(200),
-      supabaseAdmin
+      supabase.from("campaigns").select("*").order("slug"),
+      supabase.from("articles").select("*").is("deleted_at", null).order("display_order", { ascending: false }),
+      supabase.from("leads").select("*").order("created_at", { ascending: false }).limit(200),
+      supabase
         .from("affiliate_clicks")
         .select("created_at, category_slug, article_slug, placement, cta_label, destination_url")
         .gte("created_at", since)
@@ -49,16 +35,15 @@ function csvEscape(v: unknown): string {
 }
 
 export const adminExportClicksCsv = createServerFn({ method: "POST" })
-  .inputValidator((d: {
-    password: string;
+  .middleware([requireAdmin])
+  .validator((d: {
     from?: string | null;
     to?: string | null;
     category_slug?: string | null;
     placement?: string | null;
   }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
-    let q = supabaseAdmin
+  .handler(async ({ data, context: { supabase } }) => {
+    let q = supabase
       .from("affiliate_clicks")
       .select("created_at, category_slug, article_slug, placement, cta_label, destination_url, utm_source, utm_medium, utm_campaign, utm_content, referrer, user_agent")
       .order("created_at", { ascending: false })
@@ -80,13 +65,13 @@ export const adminExportClicksCsv = createServerFn({ method: "POST" })
   });
 
 export const adminListClicks = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; days?: number }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
+  .middleware([requireAdmin])
+  .validator((d: { days?: number }) => d)
+  .handler(async ({ data, context: { supabase } }) => {
     const days = data.days ?? 30;
     const to = new Date();
     const from = new Date(to.getTime() - days * 24 * 60 * 60 * 1000);
-    const { data: rows, error } = await supabaseAdmin
+    const { data: rows, error } = await supabase
       .from("affiliate_clicks")
       .select("created_at, category_slug, article_slug, placement, cta_label, destination_url")
       .gte("created_at", from.toISOString())
@@ -120,9 +105,8 @@ const SAMPLE_CLICKS: Array<{
 ];
 
 export const adminInsertSampleClicks = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
+  .middleware([requireAdmin])
+  .handler(async ({ context: { supabase } }) => {
     const now = Date.now();
     const rows = SAMPLE_CLICKS.map((s, i) => ({
       ...s,
@@ -136,7 +120,7 @@ export const adminInsertSampleClicks = createServerFn({ method: "POST" })
       referrer: "https://moneyme.ink/admin",
       user_agent: "MoneymeAdminSample/1.0",
     }));
-    const { error, count } = await supabaseAdmin
+    const { error, count } = await supabase
       .from("affiliate_clicks")
       .insert(rows, { count: "exact" });
     if (error) throw error;
@@ -145,42 +129,42 @@ export const adminInsertSampleClicks = createServerFn({ method: "POST" })
 
 
 export const adminUpsertCampaign = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; campaign: Record<string, any>; isNew?: boolean }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
+  .middleware([requireAdmin])
+  .validator((d: { campaign: Record<string, any>; isNew?: boolean }) => d)
+  .handler(async ({ data, context: { supabase } }) => {
     const c = data.campaign;
     if (!c.slug || typeof c.slug !== "string") throw new Error("Slug is required");
 
     if (data.isNew) {
-      const { data: existing } = await supabaseAdmin
+      const { data: existing } = await supabase
         .from("campaigns")
         .select("slug")
         .eq("slug", c.slug)
         .maybeSingle();
       if (existing) throw new Error(`A category with slug "${c.slug}" already exists`);
-      const { error } = await supabaseAdmin.from("campaigns").insert(c as any);
+      const { error } = await supabase.from("campaigns").insert(c as any);
       if (error) throw error;
     } else {
       const { slug, ...rest } = c;
-      const { error } = await supabaseAdmin.from("campaigns").update(rest as any).eq("slug", slug);
+      const { error } = await supabase.from("campaigns").update(rest as any).eq("slug", slug);
       if (error) throw error;
     }
     return { ok: true };
   });
 
 export const adminDeleteCampaign = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; slug: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
-    const { error } = await supabaseAdmin.from("campaigns").delete().eq("slug", data.slug);
+  .middleware([requireAdmin])
+  .validator((d: { slug: string }) => d)
+  .handler(async ({ data, context: { supabase } }) => {
+    const { error } = await supabase.from("campaigns").delete().eq("slug", data.slug);
     if (error) throw error;
     return { ok: true };
   });
 
 export const adminUpsertArticle = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; article: Record<string, any>; isNew?: boolean }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
+  .middleware([requireAdmin])
+  .validator((d: { article: Record<string, any>; isNew?: boolean }) => d)
+  .handler(async ({ data, context: { supabase } }) => {
     const a = data.article;
     if (!a.category_slug) throw new Error("Category is required");
     if (!a.article_slug) throw new Error("Article slug is required");
@@ -188,7 +172,7 @@ export const adminUpsertArticle = createServerFn({ method: "POST" })
     if (!/^[a-z0-9-]+$/i.test(a.article_slug)) throw new Error("Article slug must be letters/numbers/hyphens only");
 
     if (data.isNew) {
-      const { data: existing } = await supabaseAdmin
+      const { data: existing } = await supabase
         .from("articles")
         .select("id")
         .eq("category_slug", a.category_slug)
@@ -196,22 +180,22 @@ export const adminUpsertArticle = createServerFn({ method: "POST" })
         .maybeSingle();
       if (existing) throw new Error(`An article with slug "${a.article_slug}" already exists in this category`);
       const { id, ...insertData } = a;
-      const { error } = await supabaseAdmin.from("articles").insert(insertData as any);
+      const { error } = await supabase.from("articles").insert(insertData as any);
       if (error) throw error;
     } else {
       if (!a.id) throw new Error("Missing article id");
       const { id, ...rest } = a;
-      const { error } = await supabaseAdmin.from("articles").update(rest as any).eq("id", id);
+      const { error } = await supabase.from("articles").update(rest as any).eq("id", id);
       if (error) throw error;
     }
     return { ok: true };
   });
 
 export const adminDeleteArticle = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; id: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
-    const { error } = await supabaseAdmin
+  .middleware([requireAdmin])
+  .validator((d: { id: string }) => d)
+  .handler(async ({ data, context: { supabase } }) => {
+    const { error } = await supabase
       .from("articles")
       .update({ deleted_at: new Date().toISOString() } as any)
       .eq("id", data.id);
@@ -220,10 +204,9 @@ export const adminDeleteArticle = createServerFn({ method: "POST" })
   });
 
 export const adminListDeletedArticles = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
-    const { data: rows, error } = await supabaseAdmin
+  .middleware([requireAdmin])
+  .handler(async ({ context: { supabase } }) => {
+    const { data: rows, error } = await supabase
       .from("articles")
       .select("id, article_slug, category_slug, headline, author_name, deleted_at, hero_image_url")
       .not("deleted_at", "is", null)
@@ -233,10 +216,10 @@ export const adminListDeletedArticles = createServerFn({ method: "POST" })
   });
 
 export const adminRestoreArticle = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; id: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
-    const { error } = await supabaseAdmin
+  .middleware([requireAdmin])
+  .validator((d: { id: string }) => d)
+  .handler(async ({ data, context: { supabase } }) => {
+    const { error } = await supabase
       .from("articles")
       .update({ deleted_at: null } as any)
       .eq("id", data.id);
@@ -245,35 +228,37 @@ export const adminRestoreArticle = createServerFn({ method: "POST" })
   });
 
 export const adminPurgeArticle = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; id: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
-    const { error } = await supabaseAdmin.from("articles").delete().eq("id", data.id);
+  .middleware([requireAdmin])
+  .validator((d: { id: string }) => d)
+  .handler(async ({ data, context: { supabase } }) => {
+    const { error } = await supabase.from("articles").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });
 
 export const adminUploadImage = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; filename: string; contentType: string; dataBase64: string }) => d)
-  .handler(async ({ data }) => {
-    checkPassword(data.password);
+  .middleware([requireAdmin])
+  .validator((d: { filename: string; contentType: string; dataBase64: string }) => d)
+  .handler(async ({ data, context: { supabase } }) => {
     const ext = (data.filename.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const buf = Buffer.from(data.dataBase64, "base64");
-    const { error } = await supabaseAdmin.storage
+    const { error } = await supabase.storage
       .from("campaign-images")
       .upload(path, buf, { contentType: data.contentType, upsert: false });
     if (error) throw error;
-    const { data: pub } = supabaseAdmin.storage.from("campaign-images").getPublicUrl(path);
+    const { data: pub } = supabase.storage.from("campaign-images").getPublicUrl(path);
     return { url: pub.publicUrl };
   });
 
 export const adminGenerateCampaignContent = createServerFn({ method: "POST" })
-  .inputValidator((d: { password: string; slug: string; category_name: string; headline: string }) => d)
+  .middleware([requireAdmin])
+  .validator((d: { slug: string; category_name: string; headline: string }) => d)
   .handler(async ({ data }) => {
-    checkPassword(data.password);
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
+    const endpoint = process.env.CONTENT_AI_ENDPOINT;
+    const apiKey = process.env.CONTENT_AI_API_KEY;
+    const model = process.env.CONTENT_AI_MODEL;
+    if (!endpoint || !apiKey || !model) throw new Error("Content generation is not configured");
 
     const prompt = `You are an editorial writer for a premium consumer-finance / lifestyle publication (think The Verge × NerdWallet).
 Write a long-form buyer's guide article.
@@ -302,21 +287,21 @@ Rules:
 - "partner_logos": exactly 6 brand names, overlapping with the comparison_rows brands.
 - "read_time" between "5 min read" and "9 min read".`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model,
         messages: [
           { role: "system", content: "You output only valid JSON." },
           { role: "user", content: prompt },
         ],
       }),
     });
-    if (!res.ok) throw new Error(`AI gateway error: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new Error(`Content generation failed (HTTP ${res.status})`);
     const json = await res.json();
     const text: string = json.choices?.[0]?.message?.content ?? "";
     const cleaned = text.replace(/```json\s*|\s*```/g, "").trim();
