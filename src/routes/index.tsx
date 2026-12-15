@@ -1,18 +1,42 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdSenseUnit } from "@/components/AdSenseUnit";
 
+const faq = [
+  {
+    question: "What does Moneyme cover?",
+    answer: "Moneyme publishes guides and comparisons on health, insurance, travel, shopping, and everyday money.",
+  },
+  {
+    question: "Does Moneyme earn money from links?",
+    answer: "Moneyme participates in affiliate programs and may earn a commission from some links.",
+  },
+];
+
 export const Route = createFileRoute("/")({
   component: Index,
+  loader: loadHomeArticles,
   head: () => ({
+    links: [{ rel: "canonical", href: "https://moneyme.ink/" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map(({ question, answer }) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
+      }),
+    }],
     meta: [
       { title: "Moneyme — Stories That Stop You Mid-Scroll" },
-      { name: "description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
+      { name: "description", content: "Explore Moneyme’s guides and comparisons on health, insurance, travel, shopping, and everyday money." },
       { property: "og:title", content: "Moneyme — Stories That Stop You Mid-Scroll" },
-      { property: "og:description", content: "Viral, human stories on health, money, travel, and the brands shaping how we live." },
+      { property: "og:description", content: "Explore Moneyme’s guides and comparisons on health, insurance, travel, shopping, and everyday money." },
     ],
   }),
 });
@@ -33,29 +57,27 @@ type Row = {
   campaigns?: { category_name: string } | null;
 };
 
-function Index() {
-  const { data: articles } = useQuery({
-    queryKey: ["home-articles"],
-    queryFn: async () => {
-      const [aRes, cRes] = await Promise.all([
-        supabase
-          .from("articles")
-          .select("id, article_slug, category_slug, headline, subheadline, hero_image_url, author_name, read_time, published_date, display_order")
-          .order("display_order", { ascending: false })
-          .order("published_date", { ascending: false, nullsFirst: false }),
-        supabase.from("campaigns").select("slug, category_name"),
-      ]);
-      if (aRes.error) throw aRes.error;
-      if (cRes.error) throw cRes.error;
-      const map = new Map((cRes.data ?? []).map((c) => [c.slug, c.category_name]));
-      return ((aRes.data ?? []) as Row[]).map((a) => ({
-        ...a,
-        campaigns: map.has(a.category_slug) ? { category_name: map.get(a.category_slug)! } : null,
-      }));
-    },
-  });
+async function loadHomeArticles() {
+  const [aRes, cRes] = await Promise.all([
+    supabase
+      .from("articles")
+      .select("id, article_slug, category_slug, headline, subheadline, hero_image_url, author_name, read_time, published_date, display_order")
+      .order("display_order", { ascending: false })
+      .order("published_date", { ascending: false, nullsFirst: false })
+      .limit(8),
+    supabase.from("campaigns").select("slug, category_name"),
+  ]);
+  if (aRes.error) throw aRes.error;
+  if (cRes.error) throw cRes.error;
+  const map = new Map((cRes.data ?? []).map((c) => [c.slug, c.category_name]));
+  return ((aRes.data ?? []) as Row[]).map((a) => ({
+    ...a,
+    campaigns: map.has(a.category_slug) ? { category_name: map.get(a.category_slug)! } : null,
+  }));
+}
 
-  const list = (articles ?? []).slice(0, 8);
+function Index() {
+  const list = Route.useLoaderData();
   const featured = list[0];
   const rest = list.slice(1);
 
@@ -182,6 +204,15 @@ function Index() {
         </aside>
       </section>
 
+      <section aria-labelledby="faq-heading" className="container mx-auto max-w-3xl px-4 py-10">
+        <h2 id="faq-heading" className="mb-4 text-2xl font-bold">About Moneyme</h2>
+        {faq.map(({ question, answer }) => (
+          <div key={question} className="mb-4">
+            <h3 className="font-semibold">{question}</h3>
+            <p>{answer}</p>
+          </div>
+        ))}
+      </section>
       <SiteFooter />
     </div>
   );
