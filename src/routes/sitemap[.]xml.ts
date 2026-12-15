@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { supabase } from "@/integrations/supabase/client";
 
 const SITE_URL = "https://moneyme.ink";
 
@@ -8,23 +8,24 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const [{ data: cats, error: cErr }, { data: arts, error: aErr }] = await Promise.all([
-          supabaseAdmin.from("campaigns").select("slug, updated_at"),
-          supabaseAdmin.from("articles").select("category_slug, article_slug, updated_at, published_date").is("deleted_at", null),
+          supabase.from("campaigns").select("slug, updated_at"),
+          supabase.from("articles").select("category_slug, article_slug, updated_at, published_date").is("deleted_at", null),
         ]);
-        if (cErr) return new Response(`Error: ${cErr.message}`, { status: 500 });
-        if (aErr) return new Response(`Error: ${aErr.message}`, { status: 500 });
+        if (cErr || aErr) return new Response("Sitemap temporarily unavailable", { status: 503 });
 
         const urls: string[] = [
           `<url><loc>${SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`,
         ];
 
+        const categorySlugs = new Set<string>();
         for (const c of cats ?? []) {
           if (!c.slug || /[^a-z0-9-]/i.test(c.slug)) continue;
+          categorySlugs.add(c.slug);
           const lastmod = (c.updated_at || new Date().toISOString()).slice(0, 10);
           urls.push(`<url><loc>${SITE_URL}/${c.slug}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
         }
         for (const a of arts ?? []) {
-          if (!a.category_slug || !a.article_slug) continue;
+          if (!categorySlugs.has(a.category_slug) || !a.article_slug) continue;
           if (/[^a-z0-9-]/i.test(a.category_slug) || /[^a-z0-9-]/i.test(a.article_slug)) continue;
           const lastmod = (a.updated_at || a.published_date || new Date().toISOString()).slice(0, 10);
           urls.push(`<url><loc>${SITE_URL}/${a.category_slug}/${a.article_slug}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`);

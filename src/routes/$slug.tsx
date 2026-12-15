@@ -48,6 +48,17 @@ export const Route = createFileRoute("/$slug")({
     }
     return {
       meta,
+      scripts: [{
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://moneyme.ink/" },
+            { "@type": "ListItem", position: 2, name: c.category_name, item: url },
+          ],
+        }).replace(/</g, "\\u003c"),
+      }],
       links: [
         { rel: "canonical", href: url },
         { rel: "alternate", hrefLang: "en", href: url },
@@ -105,6 +116,11 @@ function CategoryHubPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
+      <nav aria-label="Breadcrumb" className="container mx-auto px-4 pt-4 text-sm">
+        <Link to="/">Home</Link>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{category?.category_name ?? slug}</span>
+      </nav>
 
       {/* CATEGORY HERO */}
       <section className="border-b border-border">
